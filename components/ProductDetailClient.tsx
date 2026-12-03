@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -38,6 +38,43 @@ export default function ProductDetailClient({
   // Exclude currently active main photo so sub-images only show the remaining 1-4 photos
   const subImages = galleryImages.filter((img) => img !== selectedImage)
   const [openAccordion, setOpenAccordion] = useState<string | null>('description')
+  const [zoomActive, setZoomActive] = useState(false)
+  const [zoomPos, setZoomPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 })
+
+  const canDesktopZoom = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    window.innerWidth > 900
+
+  const updateZoomCoordinates = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const rawX = ((e.clientX - rect.left) / rect.width) * 100
+    const rawY = ((e.clientY - rect.top) / rect.height) * 100
+    setZoomPos({
+      x: Math.min(100, Math.max(0, rawX)),
+      y: Math.min(100, Math.max(0, rawY)),
+    })
+  }
+
+  const handleMainImageEnter = (e: MouseEvent<HTMLDivElement>) => {
+    if (!canDesktopZoom()) return
+    setZoomActive(true)
+    updateZoomCoordinates(e)
+  }
+
+  const handleMainImageMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!canDesktopZoom()) {
+      if (zoomActive) setZoomActive(false)
+      return
+    }
+    if (!zoomActive) setZoomActive(true)
+    updateZoomCoordinates(e)
+  }
+
+  const handleMainImageLeave = () => {
+    setZoomActive(false)
+  }
 
   const toggleAccordion = (id: string) => {
     setOpenAccordion((prev) => (prev === id ? null : id))
@@ -113,96 +150,154 @@ Please share roll/bundle availability and commercial invoice terms.`
       >
         {/* Left Column: Multi-Angle Editorial Gallery */}
         <div>
-          {/* Main Active Photo */}
-          <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              paddingBottom: '130%',
-              background: '#F7F5F0',
-              borderRadius: '6px',
-              overflow: 'hidden',
-              border: '1px solid #ECE7E1',
-              marginBottom: '16px',
-            }}
-          >
-            <Image
-              src={selectedImage}
-              alt={product.title || product.description}
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 680px"
-              style={{ objectFit: 'cover' }}
-            />
-
-            {/* Badges Overlay */}
+          {/* Main Active Photo + Hover 1.5x Magnifier Stage */}
+          <div style={{ position: 'relative', marginBottom: '16px' }}>
             <div
+              className="product-main-zoom-stage"
+              onMouseEnter={handleMainImageEnter}
+              onMouseMove={handleMainImageMove}
+              onMouseLeave={handleMainImageLeave}
               style={{
-                position: 'absolute',
-                top: '16px',
-                left: '16px',
-                display: 'flex',
-                gap: '8px',
-                zIndex: 3,
-                flexWrap: 'wrap',
+                position: 'relative',
+                width: '100%',
+                paddingBottom: '130%',
+                background: '#F7F5F0',
+                borderRadius: '6px',
+                overflow: 'hidden',
+                border: '1px solid #ECE7E1',
+                cursor: zoomActive ? 'zoom-in' : 'default',
               }}
             >
-              {product.is_out_of_stock && (
-                <span
+              <Image
+                src={selectedImage}
+                alt={product.title || product.description}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 680px"
+                style={{ objectFit: 'cover' }}
+              />
+
+              {/* Hover Magnifying Glass + Rectangular Lens Indicator */}
+              {zoomActive && (
+                <div
+                  className="product-zoom-lens"
+                  aria-hidden="true"
                   style={{
-                    background: '#111827',
-                    color: '#F9FAFB',
-                    padding: '4px 10px',
-                    borderRadius: '3px',
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                    left: `${(zoomPos.x / 3).toFixed(2)}%`,
+                    top: `${(zoomPos.y / 3).toFixed(2)}%`,
+                    width: '66.67%',
+                    height: '66.67%',
                   }}
                 >
-                  Sold Out
-                </span>
+                  <span className="product-zoom-lens-icon">
+                    <i className="fas fa-search-plus" />
+                  </span>
+                </div>
               )}
 
-              {(product.is_on_sale || hasDiscount) && (
-                <span
-                  style={{
-                    background: '#DC2626',
-                    color: '#FFFFFF',
-                    padding: '4px 10px',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {discountPercent > 0 ? `SAVE ${discountPercent}%` : 'SALE'}
-                </span>
-              )}
+              {/* Subtle Desktop Magnifier Hint */}
+              <div className="product-zoom-hint" aria-hidden="true">
+                <i className="fas fa-search-plus" />
+                <span>{zoomActive ? '1.5x Zoom' : 'Hover to zoom'}</span>
+              </div>
 
-              {product.is_ndd && (
-                <span
-                  style={{
-                    background: '#047857',
-                    color: '#FFFFFF',
-                    padding: '4px 10px',
-                    borderRadius: '3px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <i className="fas fa-bolt" style={{ fontSize: '10px' }}></i>
-                  NDD Ready
-                </span>
-              )}
+              {/* Badges Overlay */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  left: '16px',
+                  display: 'flex',
+                  gap: '8px',
+                  zIndex: 3,
+                  flexWrap: 'wrap',
+                  pointerEvents: 'none',
+                }}
+              >
+                {product.is_out_of_stock && (
+                  <span
+                    style={{
+                      background: '#111827',
+                      color: '#F9FAFB',
+                      padding: '4px 10px',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    Sold Out
+                  </span>
+                )}
+
+                {(product.is_on_sale || hasDiscount) && (
+                  <span
+                    style={{
+                      background: '#DC2626',
+                      color: '#FFFFFF',
+                      padding: '4px 10px',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {discountPercent > 0 ? `SAVE ${discountPercent}%` : 'SALE'}
+                  </span>
+                )}
+
+                {product.is_ndd && (
+                  <span
+                    style={{
+                      background: '#047857',
+                      color: '#FFFFFF',
+                      padding: '4px 10px',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <i className="fas fa-bolt" style={{ fontSize: '10px' }}></i>
+                    NDD Ready
+                  </span>
+                )}
+              </div>
             </div>
+
+            {/* Side Rectangular 1.5x Magnified View */}
+            {zoomActive && (
+              <div
+                className="product-zoom-preview-panel"
+                aria-hidden="true"
+              >
+                <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                  <Image
+                    src={selectedImage}
+                    alt=""
+                    fill
+                    sizes="900px"
+                    style={{
+                      objectFit: 'cover',
+                      transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                      transform: 'scale(1.5)',
+                      transition: 'transform-origin 0.04s linear',
+                    }}
+                  />
+                  <div className="product-zoom-preview-badge">
+                    <i className="fas fa-search-plus" />
+                    <span>1.5x Magnified View</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sub-Image Strip (Shows remaining photos only — never duplicates active main image) */}
