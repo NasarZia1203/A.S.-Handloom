@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import './globals.css'
 import ScrollProgress from '@/components/ScrollProgress'
+import { CartProvider } from '@/components/CartContext'
+import CartDrawer from '@/components/CartDrawer'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ashandloom.com'
 
@@ -179,8 +182,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <ScrollProgress />
-        {children}
+        <CartProvider>
+          <ScrollProgress />
+          {children}
+          <CartDrawer />
+        </CartProvider>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
   )

@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import type { Product, ProductCategory, SiteSettings, HomepageSectionConfig } from '@/lib/types'
+import type { Product, ProductCategory, SiteSettings, HomepageSectionConfig, OrderRecord } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from './categories'
 import { DEFAULT_SITE_SETTINGS } from './site-settings'
 import { ALL_FALLBACK_PRODUCTS } from './fallback-products'
@@ -9,6 +9,7 @@ interface StoreState {
   settings: SiteSettings
   categories: ProductCategory[]
   products: Product[]
+  orders?: OrderRecord[]
 }
 
 const STATE_FILE = path.join(process.cwd(), 'lib', 'data', 'store-state.json')
@@ -18,6 +19,7 @@ function getInitialState(): StoreState {
     settings: DEFAULT_SITE_SETTINGS,
     categories: DEFAULT_CATEGORIES,
     products: [],
+    orders: [],
   }
 }
 
@@ -51,6 +53,7 @@ export function readStoreState(): StoreState {
         },
         categories: parsed.categories && parsed.categories.length > 0 ? parsed.categories : DEFAULT_CATEGORIES,
         products: Array.isArray(parsed.products) ? parsed.products : [],
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       }
     }
   } catch (err) {
@@ -212,4 +215,39 @@ export function deleteStoredProduct(id: string): boolean {
     return true
   }
   return false
+}
+
+// ──────────────────────────────────────────────
+// ORDER OPERATIONS (Local JSON Fallback)
+// ──────────────────────────────────────────────
+export function getStoredOrders(): OrderRecord[] {
+  const state = readStoreState()
+  return Array.isArray(state.orders) ? state.orders : []
+}
+
+export function upsertStoredOrder(order: OrderRecord): OrderRecord {
+  const state = readStoreState()
+  const orders = Array.isArray(state.orders) ? state.orders : []
+  const idx = orders.findIndex(
+    (o) => o.order_id === order.order_id || o.id === order.id
+  )
+  if (idx >= 0) {
+    orders[idx] = {
+      ...orders[idx],
+      ...order,
+      items: order.items && order.items.length > 0 ? order.items : orders[idx].items,
+      updated_at: new Date().toISOString(),
+    }
+    state.orders = orders
+    writeStoreState(state)
+    return orders[idx]
+  }
+  const inserted = {
+    ...order,
+    created_at: order.created_at || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+  state.orders = [inserted, ...orders]
+  writeStoreState(state)
+  return inserted
 }

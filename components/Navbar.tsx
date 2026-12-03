@@ -5,18 +5,21 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
+import { useCart } from '@/components/CartContext'
 
 export default function Navbar() {
+  const { totalCount, setCartOpen } = useCart()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [shopMegaOpen, setShopMegaOpen] = useState(false)
   const [mobileShopExpanded, setMobileShopExpanded] = useState(false)
   const [categories, setCategories] = useState<ProductCategory[]>(DEFAULT_CATEGORIES)
+  const [customerSignedIn, setCustomerSignedIn] = useState(false)
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  // Fetch dynamic categories from API
+  // Fetch dynamic categories and customer session status
   useEffect(() => {
-    async function loadDynamicCats() {
+    async function loadNavMeta() {
       try {
         const res = await fetch('/api/categories')
         if (res.ok) {
@@ -28,8 +31,15 @@ export default function Navbar() {
       } catch (err) {
         console.warn('Failed to load dynamic categories in Navbar:', err)
       }
+      try {
+        const authRes = await fetch('/api/customer/auth', { cache: 'no-store' })
+        if (authRes.ok) {
+          const authData = await authRes.json()
+          setCustomerSignedIn(Boolean(authData?.user))
+        }
+      } catch {}
     }
-    loadDynamicCats()
+    loadNavMeta()
   }, [])
 
   useEffect(() => {
@@ -91,14 +101,11 @@ export default function Navbar() {
   const leftNavItems = [
     { href: '/products?sale=true', label: 'CLEARANCE', isRed: true },
     { href: '/products?category=saree', label: 'BEST SELLERS' },
-    { href: '/about', label: 'ABOUT US', isRoute: true },
   ]
 
   const rightNavItems = [
-    { href: '/#outlets', label: 'OUTLETS' },
-    { href: '/#wholesale', label: 'WHOLESALE' },
-    { href: '/contact', label: 'CONTACT', isRoute: true },
-    // { href: '/admin/login', label: 'LOGIN', isRoute: true },
+    { href: '/track-order', label: 'TRACK ORDER', isRoute: true },
+    { href: customerSignedIn ? '/account' : '/login', label: customerSignedIn ? 'ACCOUNT' : 'SIGN IN', isRoute: true },
   ]
 
   const colHeaderStyle: React.CSSProperties = {
@@ -289,7 +296,7 @@ export default function Navbar() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
-              gap: '22px',
+              gap: '16px',
             }}
           >
             {rightNavItems.map((item) => (
@@ -298,14 +305,15 @@ export default function Navbar() {
                 href={item.href}
                 onClick={handleNavClick}
                 style={{
-                  fontSize: '12px',
+                  fontSize: '11.5px',
                   fontWeight: 600,
-                  letterSpacing: '0.1em',
+                  letterSpacing: '0.09em',
                   textTransform: 'uppercase',
                   color: '#2D2825',
                   textDecoration: 'none',
                   transition: 'color 0.2s ease',
                   padding: '8px 0',
+                  whiteSpace: 'nowrap',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = '#B89668'
@@ -318,54 +326,109 @@ export default function Navbar() {
               </Link>
             ))}
 
-            {/* Clean Minimalist WhatsApp Button */}
-            <a
-              href="https://wa.me/919798141494?text=Hello%20Linen%20Galaxy!%20I%20would%20like%20to%20order%20handloom%20sarees%20and%20fabrics."
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Shopping Bag / Cart Button */}
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Open shopping bag (${totalCount} items)`}
               style={{
+                position: 'relative',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
+                gap: '6px',
+                padding: '8px 12px',
                 borderRadius: '4px',
-                background: '#1C1917',
-                color: '#FFFFFF',
+                background: '#FAF8F5',
+                border: '1px solid #E5DEC9',
+                color: '#1C1917',
                 fontSize: '11.5px',
-                fontWeight: 600,
-                letterSpacing: '0.08em',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
                 textTransform: 'uppercase',
-                textDecoration: 'none',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#000000'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#1C1917'
+                cursor: 'pointer',
               }}
             >
-              <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '14px' }}></i>
-              <span>Order</span>
-            </a>
+              <i className="fas fa-shopping-bag" style={{ fontSize: '13px' }}></i>
+              <span>Bag</span>
+              {totalCount > 0 && (
+                <span
+                  style={{
+                    background: '#B45309',
+                    color: '#FFFFFF',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    minWidth: '18px',
+                    height: '18px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '0 5px',
+                  }}
+                >
+                  {totalCount}
+                </span>
+              )}
+            </button>
           </div>
 
-          {/* Mobile Menu Hamburger Button */}
-          <button
-            className="mobile-only"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '22px',
-              color: '#1C1917',
-              cursor: 'pointer',
-              padding: '6px',
-            }}
-          >
-            <i className={`fas ${menuOpen ? 'fa-times' : 'fa-bars'}`}></i>
-          </button>
+          {/* Mobile Bag & Hamburger Controls */}
+          <div className="mobile-only-flex">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Open shopping bag (${totalCount} items)`}
+              style={{
+                position: 'relative',
+                background: '#FAF8F5',
+                border: '1px solid #E5DEC9',
+                borderRadius: '6px',
+                padding: '6px 9px',
+                fontSize: '15px',
+                color: '#1C1917',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <i className="fas fa-shopping-bag"></i>
+              {totalCount > 0 && (
+                <span
+                  style={{
+                    background: '#B45309',
+                    color: '#FFFFFF',
+                    fontSize: '9.5px',
+                    fontWeight: 800,
+                    minWidth: '16px',
+                    height: '16px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '0 4px',
+                  }}
+                >
+                  {totalCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: '22px',
+                color: '#1C1917',
+                cursor: 'pointer',
+                padding: '6px',
+              }}
+            >
+              <i className={`fas ${menuOpen ? 'fa-times' : 'fa-bars'}`}></i>
+            </button>
+          </div>
         </div>
 
         {/* Full-Width SHOP Mega Dropdown (Linen World Exact Structure) */}
@@ -726,14 +789,6 @@ export default function Navbar() {
                 Home
               </Link>
 
-              <a
-                href="#outlets"
-                onClick={handleNavClick}
-                style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1C1917', textDecoration: 'none' }}
-              >
-                Our Shops & Outlets
-              </a>
-
               {/* Mobile Expandable SHOP Accordion */}
               <div>
                 <button
@@ -819,28 +874,19 @@ export default function Navbar() {
                 Wholesale Manufacturing
               </Link>
               <Link
-                href="/about"
+                href="/track-order"
                 onClick={() => setMenuOpen(false)}
                 style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1C1917', textDecoration: 'none' }}
               >
-                About Us
+                Track Order
               </Link>
               <Link
-                href="/contact"
+                href={customerSignedIn ? '/account' : '/login'}
                 onClick={() => setMenuOpen(false)}
-                style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1C1917', textDecoration: 'none' }}
+                style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#B45309', textDecoration: 'none' }}
               >
-                Contact Us
+                {customerSignedIn ? 'My Account & Orders' : 'Customer Sign In'}
               </Link>
-              {/* Admin accesses login via direct /admin/login URL
-              <Link
-                href="/admin/login"
-                onClick={() => setMenuOpen(false)}
-                style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1C1917', textDecoration: 'none' }}
-              >
-                Login
-              </Link>
-              */}
             </div>
 
             <div style={{ marginTop: 'auto', paddingTop: '22px', borderTop: '1px solid #ECE7E1' }}>

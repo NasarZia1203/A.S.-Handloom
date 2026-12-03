@@ -92,7 +92,7 @@ export const DEFAULT_POLICIES: Record<string, { title: string; content: string; 
 
 Dispatch Timeframe:
 • Next Day Dispatch (NDD) items: Packed and handed over to express courier partners within 24 hours of order confirmation.
-• Standard catalog weaves: Dispatched within 2 to 3 business days direct from our Bhagalpur loft.
+• Standard catalog orders: All confirmed orders will be shipped within 2–3 working days direct from our Bhagalpur loft.
 • Custom woven bulk rolls: Production timelines communicated directly upon loom scheduling.
 
 Delivery Estimates:
@@ -111,13 +111,13 @@ All orders are shipped via Blue Dart, DTDC, Delhivery, or Speed Post. For commer
     content: `Our commitment is to deliver authentic, heirloom-quality handloom textiles. We stand behind every weave crafted at our pit-looms.
 
 Cancellations:
-• You may request cancellation of an order before it has been dispatched from our loft by contacting our WhatsApp support at +91 97981 41494.
+• You may request cancellation of an order before it has been dispatched from our loft (within 24 hours of placing the order) by contacting our WhatsApp support at +91 97981 41494 or emailing ashandloombgp@gmail.com.
 • Once an order has been dispatched and handed to the courier partner, cancellation is no longer possible.
 
-Returns & Replacements:
-• In the rare event that you receive a damaged piece, transit defect, or incorrect weave, please notify us within 48 hours of delivery with unboxing photos or video.
-• Approved returns will be replaced with an identical weave or a full refund issued to your bank account / UPI within 3 to 5 business days.
-• Items must be in unwashed, unworn, original fold condition with all tags and packaging intact.
+Returns, Shipping Charges & Replacements:
+• Company-at-Fault Issues (Damaged / Defective / Wrong Product): If you receive a damaged piece, weaving defect, or incorrect item, notify us within 48 hours of delivery with unboxing photos or video. Return shipping is fully borne by A S Handloom, and we will issue an identical replacement or full refund within 3 to 5 business days.
+• Customer-Initiated Returns (Non-Fault Reasons): For returns or exchanges requested for reasons where the company is not at fault (such as change of mind, personal preference, color/feel expectation, or ordering an unintended variant despite matching catalog specifications), the customer must bear the return shipping charges (and original forward courier charges, if deducted).
+• Items must be returned unused, unwashed, and in original fold condition with all tags and packaging intact.
 • Custom-cut fabric yardage (meter cuts from running bolts) and custom-dyed batches are prepared to specification and cannot be returned once cut.`,
   },
   'handloom-disclaimer': {

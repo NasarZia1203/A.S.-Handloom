@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import ProductCard from '@/components/ProductCard'
+import { useCart } from '@/components/CartContext'
 import type { Product, SiteSettings } from '@/lib/types'
 
 interface ProductDetailClientProps {
@@ -19,6 +21,8 @@ export default function ProductDetailClient({
   recentlyViewed,
   settings,
 }: ProductDetailClientProps) {
+  const router = useRouter()
+  const { addItem } = useCart()
   // Collect real gallery images (1 to 5 images, deduped cleanly)
   const galleryImages = Array.from(
     new Set(
@@ -504,37 +508,119 @@ Please share roll/bundle availability and commercial invoice terms.`
                 <span>Out of Stock — Inquire Restock / Loom Run</span>
               </a>
             ) : (
-              <a
-                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(retailMessage)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px',
-                  width: '100%',
-                  padding: '16px 24px',
-                  borderRadius: '4px',
-                  background: '#1C1917',
-                  color: '#FFFFFF',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#000000'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#1C1917'
-                }}
-              >
-                <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '18px' }}></i>
-                <span>Order via WhatsApp (Instant Checkout)</span>
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+                {showPrices && currentPrice >= 1 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.75fr', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addItem(product, 1, false)
+                        router.push('/checkout')
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        width: '100%',
+                        padding: '15px 18px',
+                        borderRadius: '4px',
+                        border: 'none',
+                        background: '#B45309',
+                        color: '#FFFFFF',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        letterSpacing: '0.07em',
+                        textTransform: 'uppercase',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <i className="fas fa-lock" style={{ fontSize: '13px' }}></i>
+                      <span>Buy Now • ₹{currentPrice.toLocaleString('en-IN')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => addItem(product, 1, true)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '7px',
+                        width: '100%',
+                        padding: '15px 12px',
+                        borderRadius: '4px',
+                        border: '1px solid #1C1917',
+                        background: '#FAF8F5',
+                        color: '#1C1917',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <i className="fas fa-shopping-bag" style={{ fontSize: '13px' }}></i>
+                      <span>Add to Bag</span>
+                    </button>
+                  </div>
+                )}
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(retailMessage)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    padding: '15px 24px',
+                    borderRadius: '4px',
+                    background: '#1C1917',
+                    color: '#FFFFFF',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    textDecoration: 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#000000'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#1C1917'
+                  }}
+                >
+                  <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '18px' }}></i>
+                  <span>Order via WhatsApp</span>
+                </a>
+
+                {/* Clear Shipping & Cancellation Notice */}
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    background: '#ECFDF5',
+                    border: '1px solid #A7F3D0',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    color: '#065F46',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <div style={{ fontWeight: 700 }}>
+                    <i className="fas fa-shipping-fast" style={{ marginRight: '6px' }}></i>
+                    Order will be shipped within 2–3 working days
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4B5563', marginTop: '3px' }}>
+                    For returns where the company is not at fault, return shipping charges are borne by the customer.{' '}
+                    <Link href="/policies/refund-cancellation" style={{ color: '#1C1917', fontWeight: 700, textDecoration: 'underline' }}>
+                      Return Policy
+                    </Link>
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Wholesale Inquiry Button (Displayed ONLY when wholesale prices enabled) */}
@@ -849,8 +935,37 @@ Please share roll/bundle availability and commercial invoice terms.`
           backdropFilter: 'blur(10px)',
           borderTop: '1px solid #ECE7E1',
           boxShadow: '0 -6px 20px rgba(0, 0, 0, 0.06)',
+          gap: '8px',
         }}
       >
+        {!product.is_out_of_stock && showPrices && currentPrice >= 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              addItem(product, 1, false)
+              router.push('/checkout')
+            }}
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '12px 10px',
+              borderRadius: '4px',
+              border: 'none',
+              background: '#B45309',
+              color: '#FFFFFF',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+            }}
+          >
+            <span>Buy Now</span>
+          </button>
+        )}
         <a
           href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(retailMessage)}`}
           target="_blank"
@@ -860,20 +975,20 @@ Please share roll/bundle availability and commercial invoice terms.`
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
+            gap: '6px',
+            padding: '12px 10px',
             borderRadius: '4px',
             background: '#1C1917',
             color: '#FFFFFF',
-            fontSize: '12px',
+            fontSize: '11.5px',
             fontWeight: 700,
-            letterSpacing: '0.08em',
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
             textDecoration: 'none',
           }}
         >
-          <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '15px' }}></i>
-          <span>{product.is_out_of_stock ? 'Notify When Available' : 'Order via WhatsApp'}</span>
+          <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '14px' }}></i>
+          <span>{product.is_out_of_stock ? 'Notify Me' : 'WhatsApp'}</span>
         </a>
       </div>
 

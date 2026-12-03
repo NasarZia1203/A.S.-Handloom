@@ -85,6 +85,8 @@ export default function Footer() {
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
+                { label: 'My Account & Orders', href: '/account' },
+                { label: 'Track Your Order', href: '/track-order' },
                 { label: 'Shipping & Delivery Policy', href: '/policies/shipping-delivery' },
                 { label: 'Refund & Cancellation Policy', href: '/policies/refund-cancellation' },
                 { label: 'Handloom Disclaimer Policy', href: '/policies/handloom-disclaimer' },

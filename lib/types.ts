@@ -150,3 +150,43 @@ export interface SiteSettings {
   outlets?: StoreOutlet[];
   policies?: Record<string, { title: string; content: string; last_updated?: string }>;
 }
+
+export interface OrderItemRecord {
+  id?: string;
+  code: string;
+  title: string;
+  image_url?: string;
+  quantity: number;
+  price: number;
+}
+
+export type OrderPaymentMethod = 'ONLINE_RAZORPAY' | 'WHATSAPP_ORDER';
+export type OrderPaymentStatus = 'PAID' | 'PENDING' | 'WHATSAPP_REQUEST' | 'FAILED';
+export type OrderFulfillmentStatus = 'NEW' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+
+export interface OrderRecord {
+  id: string;
+  order_id: string;
+  payment_id?: string;
+  payment_method: OrderPaymentMethod;
+  payment_status: OrderPaymentStatus;
+  fulfillment_status: OrderFulfillmentStatus;
+  amount_in_inr: number;
+  currency: string;
+  items_summary: string;
+  items: OrderItemRecord[];
+  customer_name: string;
+  customer_phone: string;
+  customer_email: string;
+  shipping_address: string;
+  shipping_landmark?: string;
+  shipping_city: string;
+  shipping_state: string;
+  shipping_pincode: string;
+  order_notes?: string;
+  delivery_partner?: string;
+  awb_number?: string;
+  shipped_at?: string;
+  created_at: string;
+  updated_at: string;
+}

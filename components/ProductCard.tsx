@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Product } from '@/lib/types'
+import { useCart } from '@/components/CartContext'
 
 interface ProductCardProps {
   product: Product
@@ -21,6 +22,7 @@ export default function ProductCard({
   onImageClick,
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false)
+  const { addItem } = useCart()
 
   // Only load 2 images on the card: Primary + Secondary (if available)
   const primaryImg = product.image_url
@@ -220,33 +222,65 @@ export default function ProductCard({
           </span>
         </div>
 
-        {/* Mobile Quick-Order '+' Corner Button (Linen World Style) */}
-        <a
-          href={`https://wa.me/919798141494?text=${encodeURIComponent(retailMessage)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Quick order ${product.code} on WhatsApp`}
-          className="product-card-mobile-plus"
-          style={{
-            position: 'absolute',
-            bottom: '8px',
-            right: '8px',
-            width: '30px',
-            height: '30px',
-            borderRadius: '6px',
-            background: 'rgba(255, 255, 255, 0.96)',
-            color: '#1C1917',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '13px',
-            boxShadow: '0 3px 10px rgba(0, 0, 0, 0.14)',
-            border: '1px solid rgba(0,0,0,0.06)',
-            textDecoration: 'none',
-            zIndex: 4,
-          }}
-        >
-          <i className="fas fa-plus" style={{ fontSize: '11px' }}></i>
-        </a>
+        {/* Mobile Quick '+' Corner Button: Adds to Cart if priced, else WhatsApp */}
+        {!product.is_out_of_stock && showPrices && currentPrice >= 1 ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              addItem(product, 1, true)
+            }}
+            aria-label={`Add ${product.code} to shopping bag`}
+            className="product-card-mobile-plus"
+            style={{
+              position: 'absolute',
+              bottom: '8px',
+              right: '8px',
+              width: '30px',
+              height: '30px',
+              borderRadius: '6px',
+              background: 'rgba(255, 255, 255, 0.96)',
+              color: '#1C1917',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '13px',
+              boxShadow: '0 3px 10px rgba(0, 0, 0, 0.14)',
+              border: '1px solid rgba(0,0,0,0.06)',
+              cursor: 'pointer',
+              zIndex: 4,
+            }}
+          >
+            <i className="fas fa-plus" style={{ fontSize: '11px' }}></i>
+          </button>
+        ) : (
+          <a
+            href={`https://wa.me/919798141494?text=${encodeURIComponent(retailMessage)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Quick order ${product.code} on WhatsApp`}
+            className="product-card-mobile-plus"
+            style={{
+              position: 'absolute',
+              bottom: '8px',
+              right: '8px',
+              width: '30px',
+              height: '30px',
+              borderRadius: '6px',
+              background: 'rgba(255, 255, 255, 0.96)',
+              color: '#1C1917',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '13px',
+              boxShadow: '0 3px 10px rgba(0, 0, 0, 0.14)',
+              border: '1px solid rgba(0,0,0,0.06)',
+              textDecoration: 'none',
+              zIndex: 4,
+            }}
+          >
+            <i className="fas fa-plus" style={{ fontSize: '11px' }}></i>
+          </a>
+        )}
       </div>
 
       {/* Product Details Content */}
@@ -419,71 +453,100 @@ export default function ProductCard({
               <span>Inquire Restock</span>
             </a>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: showWholesalePrices && product.wholesale_price ? '1fr 1fr' : '1fr', gap: '6px' }}>
-              {/* Primary Order via WhatsApp */}
-              <a
-                href={`https://wa.me/919798141494?text=${encodeURIComponent(retailMessage)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '9px 12px',
-                  borderRadius: '4px',
-                  background: '#1C1917',
-                  color: '#FFFFFF',
-                  fontSize: '11.5px',
-                  fontWeight: 600,
-                  letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#000000'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#1C1917'
-                }}
-              >
-                <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '13px' }}></i>
-                <span>Order</span>
-              </a>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {showPrices && currentPrice >= 1 && (
+                <button
+                  type="button"
+                  onClick={() => addItem(product, 1, true)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    width: '100%',
+                    padding: '9px 12px',
+                    borderRadius: '4px',
+                    border: 'none',
+                    background: '#B45309',
+                    color: '#FFFFFF',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <i className="fas fa-shopping-bag" style={{ fontSize: '11px' }}></i>
+                  <span>Add to Bag</span>
+                </button>
+              )}
 
-              {/* Wholesale Inquiry (Only if wholesale enabled) */}
-              {showWholesalePrices && product.wholesale_price && (
+              <div style={{ display: 'grid', gridTemplateColumns: showWholesalePrices && product.wholesale_price ? '1fr 1fr' : '1fr', gap: '6px' }}>
+                {/* Order via WhatsApp */}
                 <a
-                  href={`https://wa.me/919798141494?text=${encodeURIComponent(wholesaleMessage)}`}
+                  href={`https://wa.me/919798141494?text=${encodeURIComponent(retailMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '4px',
-                    padding: '9px 8px',
+                    gap: '6px',
+                    padding: '9px 12px',
                     borderRadius: '4px',
-                    background: '#FAF8F5',
-                    color: '#78350F',
-                    border: '1px solid #FCD34D',
-                    fontSize: '11px',
+                    background: '#1C1917',
+                    color: '#FFFFFF',
+                    fontSize: '11.5px',
                     fontWeight: 600,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
                     textDecoration: 'none',
                     transition: 'all 0.2s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#FEF3C7'
+                    e.currentTarget.style.background = '#000000'
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#FAF8F5'
+                    e.currentTarget.style.background = '#1C1917'
                   }}
                 >
-                  <i className="fas fa-boxes" style={{ fontSize: '11px' }}></i>
-                  <span>Bulk MOQ</span>
+                  <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '13px' }}></i>
+                  <span>Order</span>
                 </a>
-              )}
+
+                {/* Wholesale Inquiry (Only if wholesale enabled) */}
+                {showWholesalePrices && product.wholesale_price && (
+                  <a
+                    href={`https://wa.me/919798141494?text=${encodeURIComponent(wholesaleMessage)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                      padding: '9px 8px',
+                      borderRadius: '4px',
+                      background: '#FAF8F5',
+                      color: '#78350F',
+                      border: '1px solid #FCD34D',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#FEF3C7'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = '#FAF8F5'
+                    }}
+                  >
+                    <i className="fas fa-boxes" style={{ fontSize: '11px' }}></i>
+                    <span>Bulk MOQ</span>
+                  </a>
+                )}
+              </div>
             </div>
           )}
 

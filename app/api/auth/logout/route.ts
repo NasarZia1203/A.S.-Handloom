@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import { createAuthClient } from '@/lib/supabase/server'
+import { clearAdminSessionCookie } from '@/lib/auth/session'
 
 export async function POST() {
   try {
@@ -8,11 +8,7 @@ export async function POST() {
     await supabase.auth.signOut()
   } catch {}
 
-  const cookieStore = await cookies()
-  cookieStore.set('ashandloom_admin_session', '', {
-    path: '/',
-    maxAge: 0,
-  })
+  await clearAdminSessionCookie()
 
   return NextResponse.json({ success: true })
 }

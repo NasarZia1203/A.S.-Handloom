@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
-import { createAuthClient } from '@/lib/supabase/server'
+import { getAdminSession } from '@/lib/auth/session'
 import AdminDashboardShell from '@/components/admin/AdminDashboardShell'
 
 export default async function DashboardLayout({
@@ -8,21 +7,11 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const cookieStore = await cookies()
-  const hasLocalAdmin = cookieStore.get('ashandloom_admin_session')?.value === 'authenticated_admin'
+  const admin = await getAdminSession()
 
-  let user = null
-  try {
-    const supabase = await createAuthClient()
-    const { data } = await supabase.auth.getUser()
-    user = data.user
-  } catch {}
-
-  if (!user && !hasLocalAdmin) {
+  if (!admin) {
     redirect('/admin/login')
   }
 
-  const userEmail = user?.email || 'zia.nasar02@gmail.com'
-
-  return <AdminDashboardShell userEmail={userEmail}>{children}</AdminDashboardShell>
+  return <AdminDashboardShell userEmail={admin.email}>{children}</AdminDashboardShell>
 }

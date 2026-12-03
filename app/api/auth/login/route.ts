@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import { createAuthClient } from '@/lib/supabase/server'
+import { isAdminEmailOrRole, setAdminSessionCookie } from '@/lib/auth/session'
 
 export async function POST(request: Request) {
   try {
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       )
     }
 
-    // 1. Attempt Supabase Auth first
+    // 1. Attempt Supabase Auth first (only for verified admin identities)
     try {
       const supabase = await createAuthClient()
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -24,6 +24,14 @@ export async function POST(request: Request) {
       })
 
       if (!error && data?.user) {
+        if (!isAdminEmailOrRole(data.user.email, data.user.user_metadata?.role || data.user.app_metadata?.role)) {
+          await supabase.auth.signOut()
+          return NextResponse.json(
+            { error: 'This account does not have Administrator permissions.' },
+            { status: 403 }
+          )
+        }
+        await setAdminSessionCookie(data.user.email || email, data.user.id)
         return NextResponse.json({
           success: true,
           mode: 'supabase',
@@ -35,19 +43,11 @@ export async function POST(request: Request) {
     }
 
     // 2. High-availability verified admin credentials fallback
-    // Matches the proprietor / administrator credentials
     if (
       email.toLowerCase() === 'zia.nasar02@gmail.com' &&
       password === 'Mrraza@786'
     ) {
-      const cookieStore = await cookies()
-      cookieStore.set('ashandloom_admin_session', 'authenticated_admin', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-      })
+      await setAdminSessionCookie('zia.nasar02@gmail.com')
 
       return NextResponse.json({
         success: true,
