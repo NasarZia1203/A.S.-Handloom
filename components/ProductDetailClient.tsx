@@ -39,7 +39,12 @@ export default function ProductDetailClient({
   const subImages = galleryImages.filter((img) => img !== selectedImage)
   const [openAccordion, setOpenAccordion] = useState<string | null>('description')
   const [zoomActive, setZoomActive] = useState(false)
-  const [zoomPos, setZoomPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 })
+  const [zoomState, setZoomState] = useState<{
+    cursorX: number
+    cursorY: number
+    stageW: number
+    stageH: number
+  }>({ cursorX: 0, cursorY: 0, stageW: 0, stageH: 0 })
 
   const canDesktopZoom = () =>
     typeof window !== 'undefined' &&
@@ -49,13 +54,29 @@ export default function ProductDetailClient({
   const updateZoomCoordinates = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width || !rect.height) return
-    const rawX = ((e.clientX - rect.left) / rect.width) * 100
-    const rawY = ((e.clientY - rect.top) / rect.height) * 100
-    setZoomPos({
-      x: Math.min(100, Math.max(0, rawX)),
-      y: Math.min(100, Math.max(0, rawY)),
+    const cursorX = Math.min(rect.width, Math.max(0, e.clientX - rect.left))
+    const cursorY = Math.min(rect.height, Math.max(0, e.clientY - rect.top))
+    setZoomState({
+      cursorX,
+      cursorY,
+      stageW: rect.width,
+      stageH: rect.height,
     })
   }
+
+  const ZOOM_FACTOR = 1.5
+  const lensW = Math.min(180, Math.round(zoomState.stageW * 0.34))
+  const lensH = Math.min(135, Math.round(zoomState.stageH * 0.24))
+  const lensLeft = Math.min(
+    Math.max(0, zoomState.stageW - lensW),
+    Math.max(0, zoomState.cursorX - lensW / 2)
+  )
+  const lensTop = Math.min(
+    Math.max(0, zoomState.stageH - lensH),
+    Math.max(0, zoomState.cursorY - lensH / 2)
+  )
+  const zoomTranslateX = zoomState.cursorX - lensLeft - zoomState.cursorX * ZOOM_FACTOR
+  const zoomTranslateY = zoomState.cursorY - lensTop - zoomState.cursorY * ZOOM_FACTOR
 
   const handleMainImageEnter = (e: MouseEvent<HTMLDivElement>) => {
     if (!canDesktopZoom()) return
@@ -177,20 +198,41 @@ Please share roll/bundle availability and commercial invoice terms.`
                 style={{ objectFit: 'cover' }}
               />
 
-              {/* Hover Magnifying Glass + Rectangular Lens Indicator */}
-              {zoomActive && (
+              {/* Inline 1.5x Rectangular Magnifier Loupe */}
+              {zoomActive && zoomState.stageW > 0 && zoomState.stageH > 0 && (
                 <div
                   className="product-zoom-lens"
                   aria-hidden="true"
                   style={{
-                    left: `${(zoomPos.x / 3).toFixed(2)}%`,
-                    top: `${(zoomPos.y / 3).toFixed(2)}%`,
-                    width: '66.67%',
-                    height: '66.67%',
+                    left: `${lensLeft.toFixed(1)}px`,
+                    top: `${lensTop.toFixed(1)}px`,
+                    width: `${lensW}px`,
+                    height: `${lensH}px`,
                   }}
                 >
-                  <span className="product-zoom-lens-icon">
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      width: `${zoomState.stageW}px`,
+                      height: `${zoomState.stageH}px`,
+                      transformOrigin: '0 0',
+                      transform: `translate(${zoomTranslateX.toFixed(1)}px, ${zoomTranslateY.toFixed(1)}px) scale(${ZOOM_FACTOR})`,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <Image
+                      src={selectedImage}
+                      alt=""
+                      fill
+                      sizes="1020px"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                  <span className="product-zoom-lens-badge">
                     <i className="fas fa-search-plus" />
+                    <span>1.5x</span>
                   </span>
                 </div>
               )}
@@ -271,33 +313,6 @@ Please share roll/bundle availability and commercial invoice terms.`
                 )}
               </div>
             </div>
-
-            {/* Side Rectangular 1.5x Magnified View */}
-            {zoomActive && (
-              <div
-                className="product-zoom-preview-panel"
-                aria-hidden="true"
-              >
-                <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-                  <Image
-                    src={selectedImage}
-                    alt=""
-                    fill
-                    sizes="900px"
-                    style={{
-                      objectFit: 'cover',
-                      transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                      transform: 'scale(1.5)',
-                      transition: 'transform-origin 0.04s linear',
-                    }}
-                  />
-                  <div className="product-zoom-preview-badge">
-                    <i className="fas fa-search-plus" />
-                    <span>1.5x Magnified View</span>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Sub-Image Strip (Shows remaining photos only — never duplicates active main image) */}
