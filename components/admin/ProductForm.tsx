@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Product, ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
-import CloudinaryUpload from './CloudinaryUpload'
+import ProductImagesUploader from './ProductImagesUploader'
 
 interface ProductFormProps {
   initialValues?: Partial<Product>
@@ -14,11 +14,17 @@ interface ProductFormProps {
 export default function ProductForm({ initialValues, productId }: ProductFormProps) {
   const router = useRouter()
 
-  // Form State
-  const [imageUrl, setImageUrl] = useState(initialValues?.image_url || '')
-  const [secondaryImageUrl, setSecondaryImageUrl] = useState(initialValues?.secondary_image_url || '')
+  // Form State (1 to 5 images, first image is automatically Main)
+  const [images, setImages] = useState<string[]>(() => {
+    const raw = [
+      initialValues?.image_url,
+      initialValues?.secondary_image_url,
+      ...(initialValues?.additional_images || []),
+    ].filter((u): u is string => Boolean(u && u.trim()))
+    return Array.from(new Set(raw)).slice(0, 5)
+  })
   const [code, setCode] = useState(initialValues?.code || '')
-  const [title, setTitle] = useState(initialValues?.title || initialValues?.description || '')
+  const [title, setTitle] = useState(initialValues?.title || '')
   const [description, setDescription] = useState(initialValues?.description || '')
   const [category, setCategory] = useState<string>(initialValues?.category || 'saree')
   const [productType, setProductType] = useState<string>(initialValues?.product_type || '')
@@ -93,16 +99,20 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
     e.preventDefault()
     setError(null)
 
-    if (!imageUrl) {
-      setError('Please provide or upload a product image.')
+    if (images.length === 0) {
+      setError('Please upload at least 1 product image (up to 5 images).')
       return
     }
     if (!code.trim()) {
       setError('Product code is required (e.g. SAR1001, FAB3001).')
       return
     }
+    if (!title.trim()) {
+      setError('Title / Short Name is required (shown as the product name on the website).')
+      return
+    }
     if (!description.trim()) {
-      setError('Description is required.')
+      setError('Detailed Description is required.')
       return
     }
 
@@ -112,10 +122,11 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
       const selectedFinalType = isCustomType && customType.trim() ? customType.trim() : productType
 
       const body: Partial<Product> = {
-        image_url: imageUrl,
-        secondary_image_url: secondaryImageUrl.trim() || undefined,
+        image_url: images[0],
+        secondary_image_url: images[1] || '',
+        additional_images: images.slice(2),
         code: code.trim().toUpperCase(),
-        title: title.trim() || description.trim(),
+        title: title.trim(),
         description: description.trim(),
         category,
         product_type: selectedFinalType,
@@ -148,8 +159,8 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
         throw new Error(data.error || 'Failed to save product')
       }
 
-      router.refresh()
       router.push('/admin/dashboard')
+      router.refresh()
     } catch (err: any) {
       setError(err.message || 'Something went wrong while saving')
     } finally {
@@ -158,18 +169,18 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
   }
 
   const inputContainerStyle = (fieldName: string): React.CSSProperties => ({
-    borderRadius: '12px',
-    border: focusedField === fieldName ? '2px solid #D4AF37' : '1px solid #e2e8f0',
+    borderRadius: '9px',
+    border: focusedField === fieldName ? '1.5px solid #D4AF37' : '1px solid #e2e8f0',
     background: focusedField === fieldName ? 'rgba(212, 175, 55, 0.05)' : '#fafafa',
     transition: 'all 0.3s ease',
   })
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    padding: '13px 16px',
+    padding: '9px 12px',
     border: 'none',
-    borderRadius: '12px',
-    fontSize: '14px',
+    borderRadius: '9px',
+    fontSize: '10.5px',
     fontFamily: 'inherit',
     background: 'transparent',
     outline: 'none',
@@ -180,10 +191,10 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
     <form
       onSubmit={handleSubmit}
       style={{
-        maxWidth: '820px',
+        width: '100%',
         background: 'white',
-        borderRadius: '24px',
-        boxShadow: '0 10px 30px -5px rgba(0, 0, 0, 0.06)',
+        borderRadius: '16px',
+        boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.06)',
         border: '1.5px solid rgba(197, 160, 89, 0.25)',
         overflow: 'hidden',
       }}
@@ -191,31 +202,31 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
       {/* Form Header */}
       <div
         style={{
-          padding: '24px 32px',
+          padding: '16px 20px',
           borderBottom: '1px solid #f1f5f9',
           background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(194, 89, 106, 0.06) 100%)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
-              width: '44px',
-              height: '44px',
+              width: '33px',
+              height: '33px',
               background: 'linear-gradient(135deg, #B38728 0%, #D4AF37 50%, #C2596A 100%)',
-              borderRadius: '12px',
+              borderRadius: '9px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)',
+              boxShadow: '0 3px 10px rgba(212, 175, 55, 0.35)',
             }}
           >
-            <i className={productId ? 'fas fa-edit' : 'fas fa-plus'} style={{ color: 'white', fontSize: '18px' }}></i>
+            <i className={productId ? 'fas fa-edit' : 'fas fa-plus'} style={{ color: 'white', fontSize: '13.5px' }}></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '19px', fontWeight: 700, color: '#111827', margin: 0 }}>
+            <h2 style={{ fontSize: '14.5px', fontWeight: 700, color: '#111827', margin: 0 }}>
               {productId ? 'Edit Masterpiece Weave' : 'Register New Masterpiece'}
             </h2>
-            <p style={{ fontSize: '13px', color: '#6B7280', margin: '2px 0 0' }}>
+            <p style={{ fontSize: '10px', color: '#6B7280', margin: '2px 0 0' }}>
               A S Handloom • Authentic Bhagalpur Pit-Loom Catalog
             </p>
           </div>
@@ -223,20 +234,20 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
       </div>
 
       {/* Form Body */}
-      <div style={{ padding: '32px' }}>
+      <div style={{ padding: '20px' }}>
         {error && (
           <div
             style={{
-              padding: '14px 18px',
+              padding: '10px 14px',
               background: '#FEF2F2',
               color: '#DC2626',
-              borderRadius: '12px',
-              marginBottom: '24px',
-              fontSize: '14px',
+              borderRadius: '9px',
+              marginBottom: '16px',
+              fontSize: '10.5px',
               border: '1px solid #FCA5A5',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8px',
             }}
           >
             <i className="fas fa-exclamation-circle"></i>
@@ -244,61 +255,20 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           </div>
         )}
 
-        {/* Image Upload */}
-        <div style={{ marginBottom: '28px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-            <i className="fas fa-image" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
-            Product Image *
+        {/* Images Upload (1 to 5 Images, First = Main) */}
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+            <i className="fas fa-images" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
+            Product Photos * (1 to 5 images • First image is Main)
           </label>
-          <CloudinaryUpload onUpload={setImageUrl} currentImageUrl={imageUrl} />
-
-          <div style={{ marginTop: '14px' }}>
-            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: '6px' }}>
-              Or enter direct Image URL (e.g. Supabase Storage, Cloudinary, or local static path):
-            </span>
-            <div style={inputContainerStyle('imageUrl')}>
-              <input
-                id="imageUrl"
-                type="text"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                onFocus={() => setFocusedField('imageUrl')}
-                onBlur={() => setFocusedField(null)}
-                placeholder="/assets/images/sarees/saree1.webp or https://..."
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          {/* Secondary Hover Image (Linen World card switch effect) */}
-          <div style={{ marginTop: '16px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontSize: '13px', fontWeight: 700, color: '#374151' }}>
-              <i className="fas fa-magic" style={{ color: '#D4AF37', fontSize: '12px' }}></i>
-              Secondary Hover Image (Card Switch Effect)
-            </label>
-            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: '6px' }}>
-              Revealed smoothly when users hover over this product card:
-            </span>
-            <div style={inputContainerStyle('secondaryImageUrl')}>
-              <input
-                id="secondaryImageUrl"
-                type="text"
-                value={secondaryImageUrl}
-                onChange={(e) => setSecondaryImageUrl(e.target.value)}
-                onFocus={() => setFocusedField('secondaryImageUrl')}
-                onBlur={() => setFocusedField(null)}
-                placeholder="/assets/images/sarees/saree2.webp or https://..."
-                style={inputStyle}
-              />
-            </div>
-          </div>
+          <ProductImagesUploader images={images} onChange={setImages} maxImages={5} />
         </div>
 
         {/* Code & Title Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '18px' }}>
           <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-              <i className="fas fa-barcode" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '7px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+              <i className="fas fa-barcode" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
               Product Code *
             </label>
             <div style={inputContainerStyle('code')}>
@@ -317,9 +287,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           </div>
 
           <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-              <i className="fas fa-heading" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
-              Title / Short Name
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '7px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+              <i className="fas fa-heading" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
+              Title / Short Name *
             </label>
             <div style={inputContainerStyle('title')}>
               <input
@@ -331,16 +301,20 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                 onBlur={() => setFocusedField(null)}
                 placeholder="e.g. Pure Desi Silk Handloom Saree"
                 style={inputStyle}
+                required
               />
             </div>
+            <span style={{ fontSize: '9px', color: '#6B7280', display: 'block', marginTop: '4px' }}>
+              Shown as the product name across store cards, carousels, and headings.
+            </span>
           </div>
         </div>
 
         {/* Category & Product Sub-type Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '18px' }}>
           <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-              <i className="fas fa-layer-group" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '7px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+              <i className="fas fa-layer-group" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
               Category *
             </label>
             <div style={inputContainerStyle('category')}>
@@ -365,8 +339,8 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           </div>
 
           <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-              <i className="fas fa-feather-alt" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '7px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+              <i className="fas fa-feather-alt" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
               Weave Sub-Type
             </label>
             <div style={inputContainerStyle('productType')}>
@@ -390,6 +364,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                     {t}
                   </option>
                 ))}
+                {productType && !availableTypes.includes(productType) && (
+                  <option value={productType}>{productType}</option>
+                )}
                 <option value="__custom__">+ Enter Custom Type...</option>
               </select>
             </div>
@@ -414,101 +391,171 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           </div>
         </div>
 
-        {/* Pricing Row (Retail Price & Wholesale B2B Price) */}
-        <div style={{ padding: '20px', background: '#FFFDF9', borderRadius: '16px', border: '1.5px solid rgba(212, 175, 55, 0.3)', marginBottom: '24px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#B38728', marginBottom: '14px' }}>
-            Commercial Pricing (INR ₹)
-          </div>
+          {/* Commercial Pricing: MRP, Current Price & Auto Sale % */}
+          <div style={{ padding: '14px', background: '#FFFDF9', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.3)', marginBottom: '18px' }}>
+          {(() => {
+            const mrpNum = parseFloat(compareAtPrice)
+            const priceNum = parseFloat(price)
+            const autoSalePercent =
+              !Number.isNaN(mrpNum) && !Number.isNaN(priceNum) && mrpNum > priceNum && priceNum > 0
+                ? Math.round(((mrpNum - priceNum) / mrpNum) * 100)
+                : 0
+            const savingsAmount = autoSalePercent > 0 ? Math.round(mrpNum - priceNum) : 0
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-                Retail Sale Price (₹)
-              </label>
-              <div style={inputContainerStyle('price')}>
-                <input
-                  id="price"
-                  type="number"
-                  step="1"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  onFocus={() => setFocusedField('price')}
-                  onBlur={() => setFocusedField(null)}
-                  placeholder="e.g. 3850"
-                  style={inputStyle}
-                />
-              </div>
-            </div>
+            const updatePrices = (nextPrice: string, nextMrp: string) => {
+              setPrice(nextPrice)
+              setCompareAtPrice(nextMrp)
+              const p = parseFloat(nextPrice)
+              const m = parseFloat(nextMrp)
+              if (!Number.isNaN(m) && !Number.isNaN(p) && m > p && p > 0) {
+                setIsOnSale(true)
+              }
+            }
 
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-                Original MRP / Strike Price (₹)
-              </label>
-              <div style={inputContainerStyle('compareAtPrice')}>
-                <input
-                  id="compareAtPrice"
-                  type="number"
-                  step="1"
-                  value={compareAtPrice}
-                  onChange={(e) => setCompareAtPrice(e.target.value)}
-                  onFocus={() => setFocusedField('compareAtPrice')}
-                  onBlur={() => setFocusedField(null)}
-                  placeholder="e.g. 5200 (crossed out)"
-                  style={inputStyle}
-                />
-              </div>
-              <span style={{ fontSize: '11px', color: '#6B7280' }}>Shown with strikethrough if higher than retail price</span>
-            </div>
+            return (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#B38728' }}>
+                    Commercial Pricing (INR ₹)
+                  </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-                Wholesale Price (₹)
-              </label>
-              <div style={inputContainerStyle('wholesalePrice')}>
-                <input
-                  id="wholesalePrice"
-                  type="number"
-                  step="1"
-                  value={wholesalePrice}
-                  onChange={(e) => setWholesalePrice(e.target.value)}
-                  onFocus={() => setFocusedField('wholesalePrice')}
-                  onBlur={() => setFocusedField(null)}
-                  placeholder="e.g. 2450"
-                  style={inputStyle}
-                />
-              </div>
-            </div>
+                  {autoSalePercent > 0 ? (
+                    <span
+                      style={{
+                        background: '#DC2626',
+                        color: '#FFFFFF',
+                        padding: '3px 9px',
+                        borderRadius: '4px',
+                        fontSize: '9.5px',
+                        fontWeight: 800,
+                        letterSpacing: '0.05em',
+                      }}
+                    >
+                      AUTO SALE: SAVE {autoSalePercent}% (₹{savingsAmount.toLocaleString('en-IN')} OFF)
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: '9px', color: '#6B7280' }}>
+                      Enter MRP &amp; Current Price to auto-calculate Save %
+                    </span>
+                  )}
+                </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-                Min Wholesale Qty
-              </label>
-              <div style={inputContainerStyle('minWholesaleQty')}>
-                <input
-                  id="minWholesaleQty"
-                  type="text"
-                  value={minWholesaleQty}
-                  onChange={(e) => setMinWholesaleQty(e.target.value)}
-                  onFocus={() => setFocusedField('minWholesaleQty')}
-                  onBlur={() => setFocusedField(null)}
-                  placeholder="e.g. 10 Pieces / 50 Meters"
-                  style={inputStyle}
-                />
-              </div>
-            </div>
-          </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                      MRP / Original Price (₹)
+                    </label>
+                    <div style={inputContainerStyle('compareAtPrice')}>
+                      <input
+                        id="compareAtPrice"
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={compareAtPrice}
+                        onChange={(e) => updatePrices(price, e.target.value)}
+                        onFocus={() => setFocusedField('compareAtPrice')}
+                        onBlur={() => setFocusedField(null)}
+                        placeholder="e.g. 3999"
+                        style={inputStyle}
+                      />
+                    </div>
+                    <span style={{ fontSize: '8.5px', color: '#6B7280' }}>Shown crossed out if higher than current price</span>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                      Current Price (₹)
+                    </label>
+                    <div style={inputContainerStyle('price')}>
+                      <input
+                        id="price"
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={price}
+                        onChange={(e) => updatePrices(e.target.value, compareAtPrice)}
+                        onFocus={() => setFocusedField('price')}
+                        onBlur={() => setFocusedField(null)}
+                        placeholder="e.g. 2999"
+                        style={inputStyle}
+                      />
+                    </div>
+                    <span style={{ fontSize: '8.5px', color: '#6B7280' }}>Active selling price shown on product cards</span>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                      Sale Discount % (Auto)
+                    </label>
+                    <div
+                      style={{
+                        borderRadius: '9px',
+                        border: autoSalePercent > 0 ? '1px solid #FCA5A5' : '1px solid #e2e8f0',
+                        background: autoSalePercent > 0 ? '#FEF2F2' : '#f1f5f9',
+                        padding: '9px 12px',
+                        fontSize: '10.5px',
+                        fontWeight: 800,
+                        color: autoSalePercent > 0 ? '#DC2626' : '#64748b',
+                      }}
+                    >
+                      {autoSalePercent > 0 ? `SAVE ${autoSalePercent}%` : '0%'}
+                    </div>
+                    <span style={{ fontSize: '8.5px', color: '#6B7280' }}>Rounded whole number shown on cards</span>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                      Wholesale Price (₹)
+                    </label>
+                    <div style={inputContainerStyle('wholesalePrice')}>
+                      <input
+                        id="wholesalePrice"
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={wholesalePrice}
+                        onChange={(e) => setWholesalePrice(e.target.value)}
+                        onFocus={() => setFocusedField('wholesalePrice')}
+                        onBlur={() => setFocusedField(null)}
+                        placeholder="e.g. 2450"
+                        style={inputStyle}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                      Min Wholesale Qty
+                    </label>
+                    <div style={inputContainerStyle('minWholesaleQty')}>
+                      <input
+                        id="minWholesaleQty"
+                        type="text"
+                        value={minWholesaleQty}
+                        onChange={(e) => setMinWholesaleQty(e.target.value)}
+                        onFocus={() => setFocusedField('minWholesaleQty')}
+                        onBlur={() => setFocusedField(null)}
+                        placeholder="e.g. 10 Pieces / 50 Meters"
+                        style={inputStyle}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </>
+            )
+          })()}
 
           {/* Sale & NDD Badges Row */}
-          <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid rgba(212, 175, 55, 0.2)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(212, 175, 55, 0.2)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '10px' }}>
             {/* Sale Switch */}
             <div
               onClick={() => setIsOnSale(!isOnSale)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: '12px 16px',
-                borderRadius: '12px',
+                gap: '9px',
+                padding: '9px 12px',
+                borderRadius: '9px',
                 border: isOnSale ? '1.5px solid #DC2626' : '1px solid #E5E7EB',
                 background: isOnSale ? '#FEE2E2' : '#FFFFFF',
                 cursor: 'pointer',
@@ -517,25 +564,25 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             >
               <div
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '6px',
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '4px',
                   border: isOnSale ? '2px solid #DC2626' : '2px solid #D1D5DB',
                   background: isOnSale ? '#DC2626' : '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#FFFFFF',
-                  fontSize: '11px',
+                  fontSize: '9px',
                 }}
               >
                 {isOnSale && <i className="fas fa-check"></i>}
               </div>
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: isOnSale ? '#991B1B' : '#374151' }}>
+                <div style={{ fontSize: '10px', fontWeight: 700, color: isOnSale ? '#991B1B' : '#374151' }}>
                   🔥 Flash Sale / Clearance Item
                 </div>
-                <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                <div style={{ fontSize: '8.5px', color: '#6B7280' }}>
                   Features in Sale section with red SALE badge
                 </div>
               </div>
@@ -547,9 +594,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: '12px 16px',
-                borderRadius: '12px',
+                gap: '9px',
+                padding: '9px 12px',
+                borderRadius: '9px',
                 border: isNdd ? '1.5px solid #059669' : '1px solid #E5E7EB',
                 background: isNdd ? '#D1FAE5' : '#FFFFFF',
                 cursor: 'pointer',
@@ -558,25 +605,25 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             >
               <div
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '6px',
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '4px',
                   border: isNdd ? '2px solid #059669' : '2px solid #D1D5DB',
                   background: isNdd ? '#059669' : '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#FFFFFF',
-                  fontSize: '11px',
+                  fontSize: '9px',
                 }}
               >
                 {isNdd && <i className="fas fa-check"></i>}
               </div>
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: isNdd ? '#065F46' : '#374151' }}>
+                <div style={{ fontSize: '10px', fontWeight: 700, color: isNdd ? '#065F46' : '#374151' }}>
                   ⚡ Next Day Dispatch (NDD)
                 </div>
-                <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                <div style={{ fontSize: '8.5px', color: '#6B7280' }}>
                   Pre-woven loft inventory, ready to dispatch within 24h
                 </div>
               </div>
@@ -588,9 +635,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: '12px 16px',
-                borderRadius: '12px',
+                gap: '9px',
+                padding: '9px 12px',
+                borderRadius: '9px',
                 border: isOutOfStock ? '1.5px solid #1F2937' : '1px solid #E5E7EB',
                 background: isOutOfStock ? '#F3F4F6' : '#FFFFFF',
                 cursor: 'pointer',
@@ -599,25 +646,25 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             >
               <div
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '6px',
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '4px',
                   border: isOutOfStock ? '2px solid #1F2937' : '2px solid #D1D5DB',
                   background: isOutOfStock ? '#1F2937' : '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#FFFFFF',
-                  fontSize: '11px',
+                  fontSize: '9px',
                 }}
               >
                 {isOutOfStock && <i className="fas fa-check"></i>}
               </div>
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: isOutOfStock ? '#111827' : '#374151' }}>
+                <div style={{ fontSize: '10px', fontWeight: 700, color: isOutOfStock ? '#111827' : '#374151' }}>
                   📦 Mark as Out of Stock
                 </div>
-                <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                <div style={{ fontSize: '8.5px', color: '#6B7280' }}>
                   Displays OUT OF STOCK tag & restock inquiry WhatsApp action
                 </div>
               </div>
@@ -626,14 +673,14 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
         </div>
 
         {/* Specifications (GSM, Weight, Colors, Sizes) */}
-        <div style={{ padding: '20px', background: '#F8FAFC', borderRadius: '16px', border: '1px solid #E2E8F0', marginBottom: '24px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#475569', marginBottom: '14px' }}>
+        <div style={{ padding: '14px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0', marginBottom: '18px' }}>
+          <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#475569', marginBottom: '10px' }}>
             Weave Specifications & Attributes
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px', marginBottom: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: '12px', marginBottom: '12px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
                 GSM / Yarn Count
               </label>
               <div style={inputContainerStyle('gsm')}>
@@ -651,7 +698,7 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
                 Item Weight
               </label>
               <div style={inputContainerStyle('weight')}>
@@ -669,9 +716,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: '12px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
                 Available Colors (Comma separated)
               </label>
               <div style={inputContainerStyle('colors')}>
@@ -689,7 +736,7 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
                 Available Sizes / Dimensions
               </label>
               <div style={inputContainerStyle('sizes')}>
@@ -709,9 +756,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
         </div>
 
         {/* Description */}
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>
-            <i className="fas fa-align-left" style={{ color: '#D4AF37', fontSize: '13px' }}></i>
+        <div style={{ marginBottom: '18px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '7px', fontSize: '10.5px', fontWeight: 700, color: '#374151' }}>
+            <i className="fas fa-align-left" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
             Detailed Weave Description *
           </label>
           <div style={inputContainerStyle('description')}>
@@ -721,18 +768,21 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               onChange={(e) => setDescription(e.target.value)}
               onFocus={() => setFocusedField('description')}
               onBlur={() => setFocusedField(null)}
-              placeholder="Enter product description, pit-loom details, warp/weft specifics..."
+              placeholder="Enter detailed weave description, pit-loom details, warp/weft specifics..."
               rows={3}
-              style={{ ...inputStyle, resize: 'vertical', minHeight: '90px' }}
+              style={{ ...inputStyle, resize: 'vertical', minHeight: '70px' }}
               required
             />
           </div>
+          <span style={{ fontSize: '9px', color: '#6B7280', display: 'block', marginTop: '4px' }}>
+            Stored and updated independently from Title; shown in the Description drawer on the product page.
+          </span>
         </div>
 
         {/* Sort Order & Active Status */}
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
-          <div style={{ width: '160px' }}>
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+        <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '22px' }}>
+          <div style={{ width: '130px' }}>
+            <label style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
               Sort Order
             </label>
             <div style={inputContainerStyle('sortOrder')}>
@@ -751,23 +801,23 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           <div
             style={{
               flex: 1,
-              padding: '14px 20px',
+              padding: '10px 14px',
               background: isActive ? '#ECFDF5' : '#F9FAFB',
-              borderRadius: '12px',
-              border: isActive ? '1.5px solid #10B981' : '1px solid #E2E8F0',
+              borderRadius: '10px',
+              border: isActive ? '1px solid #10B981' : '1px solid #E2E8F0',
               display: 'flex',
               alignItems: 'center',
-              gap: '14px',
+              gap: '10px',
               cursor: 'pointer',
-              marginTop: '22px',
+              marginTop: '16px',
             }}
             onClick={() => setIsActive(!isActive)}
           >
             <div
               style={{
-                width: '46px',
-                height: '24px',
-                borderRadius: '12px',
+                width: '36px',
+                height: '20px',
+                borderRadius: '10px',
                 background: isActive ? '#10B981' : '#CBD5E1',
                 position: 'relative',
                 flexShrink: 0,
@@ -778,9 +828,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                 style={{
                   position: 'absolute',
                   top: '2px',
-                  left: isActive ? '24px' : '2px',
-                  width: '20px',
-                  height: '20px',
+                  left: isActive ? '18px' : '2px',
+                  width: '16px',
+                  height: '16px',
                   borderRadius: '50%',
                   background: 'white',
                   transition: 'all 0.3s ease',
@@ -789,10 +839,10 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               />
             </div>
             <div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#111827' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#111827' }}>
                 {isActive ? 'Active & Visible in Catalog' : 'Hidden from Storefront'}
               </div>
-              <div style={{ fontSize: '12px', color: '#6B7280' }}>
+              <div style={{ fontSize: '9px', color: '#6B7280' }}>
                 Toggle online visibility for retail and wholesale
               </div>
             </div>
@@ -806,9 +856,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           className="btn-pastel-primary"
           style={{
             width: '100%',
-            padding: '16px',
-            fontSize: '15px',
-            boxShadow: '0 10px 25px -5px rgba(212, 175, 55, 0.45)',
+            padding: '11px',
+            fontSize: '11.5px',
+            boxShadow: '0 8px 18px -4px rgba(212, 175, 55, 0.45)',
           }}
         >
           {loading ? (

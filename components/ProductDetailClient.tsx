@@ -19,22 +19,20 @@ export default function ProductDetailClient({
   recentlyViewed,
   settings,
 }: ProductDetailClientProps) {
-  // Collect all gallery images
-  const allImages = [
-    product.image_url,
-    product.secondary_image_url,
-    ...(product.additional_images || []),
-  ].filter(Boolean) as string[]
+  // Collect real gallery images (1 to 5 images, deduped cleanly)
+  const galleryImages = Array.from(
+    new Set(
+      [
+        product.image_url,
+        product.secondary_image_url,
+        ...(product.additional_images || []),
+      ].filter((u): u is string => Boolean(u && u.trim()))
+    )
+  ).slice(0, 5)
 
-  // Ensure at least 4 photos for the 2-column editorial gallery
-  const galleryImages = allImages.length >= 2 ? allImages : [
-    product.image_url,
-    product.secondary_image_url || product.image_url,
-    product.image_url,
-    product.secondary_image_url || product.image_url,
-  ]
-
-  const [selectedImage, setSelectedImage] = useState<string>(galleryImages[0])
+  const [selectedImage, setSelectedImage] = useState<string>(galleryImages[0] || product.image_url)
+  // Exclude currently active main photo so sub-images only show the remaining 1-4 photos
+  const subImages = galleryImages.filter((img) => img !== selectedImage)
   const [openAccordion, setOpenAccordion] = useState<string | null>('description')
 
   const toggleAccordion = (id: string) => {
@@ -70,12 +68,12 @@ Please share payment details and dispatch timeline.`
 Please share roll/bundle availability and commercial invoice terms.`
 
   return (
-    <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '0 24px' }}>
+    <div className="product-detail-container">
       
       {/* Editorial Breadcrumbs */}
       <div
         style={{
-          padding: '24px 0 20px',
+          padding: '20px 0 16px',
           fontSize: '11px',
           fontWeight: 600,
           letterSpacing: '0.12em',
@@ -84,6 +82,7 @@ Please share roll/bundle availability and commercial invoice terms.`
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
+          flexWrap: 'wrap',
         }}
       >
         <Link href="/" style={{ color: '#8A7B6D', textDecoration: 'none' }}>
@@ -100,14 +99,12 @@ Please share roll/bundle availability and commercial invoice terms.`
         <span style={{ color: '#1C1917' }}>{product.code}</span>
       </div>
 
-      {/* Main Product Showcase (Linen World 2-Column Editorial Grid) */}
+      {/* Main Product Showcase (2-Column Responsive Editorial Grid) */}
       <div
+        className="resp-grid-2"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: '48px',
           alignItems: 'start',
-          marginBottom: '80px',
+          marginBottom: '64px',
         }}
       >
         {/* Left Column: Multi-Angle Editorial Gallery */}
@@ -170,14 +167,14 @@ Please share roll/bundle availability and commercial invoice terms.`
                     background: '#DC2626',
                     color: '#FFFFFF',
                     padding: '4px 10px',
-                    borderRadius: '3px',
+                    borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: 700,
-                    letterSpacing: '0.08em',
+                    letterSpacing: '0.06em',
                     textTransform: 'uppercase',
                   }}
                 >
-                  {discountPercent > 0 ? `${discountPercent}% OFF` : 'SALE'}
+                  {discountPercent > 0 ? `SAVE ${discountPercent}%` : 'SALE'}
                 </span>
               )}
 
@@ -204,49 +201,54 @@ Please share roll/bundle availability and commercial invoice terms.`
             </div>
           </div>
 
-          {/* 2-Column Editorial Angles Grid (Linen World Exact Style) */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '12px',
-            }}
-          >
-            {galleryImages.map((img, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSelectedImage(img)}
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  paddingBottom: '130%',
-                  background: '#F7F5F0',
-                  borderRadius: '4px',
-                  overflow: 'hidden',
-                  border: selectedImage === img ? '2px solid #1C1917' : '1px solid #ECE7E1',
-                  cursor: 'pointer',
-                  padding: 0,
-                  outline: 'none',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <Image
-                  src={img}
-                  alt={`Angle ${idx + 1}`}
-                  fill
-                  sizes="160px"
-                  style={{ objectFit: 'cover' }}
-                />
-              </button>
-            ))}
-          </div>
+          {/* Sub-Image Strip (Shows remaining photos only — never duplicates active main image) */}
+          {subImages.length > 0 && (
+            <div
+              className="product-detail-thumbs"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${Math.min(4, subImages.length)}, minmax(0, 1fr))`,
+                gap: '10px',
+              }}
+            >
+              {subImages.map((img, idx) => (
+                <button
+                  key={`${img}-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedImage(img)}
+                  aria-label={`View photo ${idx + 1} of ${subImages.length}`}
+                  style={{
+                    position: 'relative',
+                    display: 'block',
+                    width: '100%',
+                    aspectRatio: '3 / 4',
+                    background: '#F7F5F0',
+                    borderRadius: '4px',
+                    overflow: 'hidden',
+                    border: '1px solid #ECE7E1',
+                    cursor: 'pointer',
+                    padding: 0,
+                    outline: 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <Image
+                    src={img}
+                    alt={`${product.title || product.code} - Sub Photo ${idx + 1}`}
+                    fill
+                    sizes="160px"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Right Column: Sticky Product Purchase Details */}
+        {/* Right Column: Sticky Product Purchase Details (Unsticks on Mobile) */}
         <div
+          className="product-detail-sticky"
           style={{
-            position: 'sticky',
-            top: '120px',
             background: '#FFFFFF',
             padding: '10px 0',
           }}
@@ -335,15 +337,16 @@ Please share roll/bundle availability and commercial invoice terms.`
                   {hasDiscount && (
                     <span
                       style={{
-                        background: '#FEE2E2',
-                        color: '#991B1B',
+                        background: '#DC2626',
+                        color: '#FFFFFF',
                         fontSize: '11.5px',
                         fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: '3px',
+                        padding: '4px 10px',
+                        borderRadius: '4px',
+                        letterSpacing: '0.04em',
                       }}
                     >
-                      Save ₹{savings.toLocaleString('en-IN')} ({discountPercent}%)
+                      SAVE {discountPercent}% (₹{savings.toLocaleString('en-IN')} OFF)
                     </span>
                   )}
                 </div>
@@ -787,13 +790,7 @@ Please share roll/bundle availability and commercial invoice terms.`
             <div style={{ width: '40px', height: '1px', background: '#1C1917', margin: '12px auto 0' }} />
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '24px',
-            }}
-          >
+          <div className="resp-cards-grid mobile-peek-strip">
             {relatedProducts.slice(0, 4).map((p) => (
               <ProductCard
                 key={p.id}
@@ -808,8 +805,8 @@ Please share roll/bundle availability and commercial invoice terms.`
 
       {/* RECENTLY VIEWED */}
       {recentlyViewed.length > 0 && (
-        <section style={{ padding: '40px 0 60px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+        <section style={{ padding: '40px 0 80px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '28px' }}>
             <h2
               style={{
                 fontFamily: 'var(--font-heading), "Playfair Display", Georgia, serif',
@@ -825,13 +822,7 @@ Please share roll/bundle availability and commercial invoice terms.`
             <div style={{ width: '40px', height: '1px', background: '#1C1917', margin: '12px auto 0' }} />
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '24px',
-            }}
-          >
+          <div className="resp-cards-grid mobile-peek-strip">
             {recentlyViewed.slice(0, 4).map((p) => (
               <ProductCard
                 key={p.id}
@@ -843,6 +834,48 @@ Please share roll/bundle availability and commercial invoice terms.`
           </div>
         </section>
       )}
+
+      {/* Mobile Sticky Bottom Order Bar (Linen World Mobile Style) */}
+      <div
+        className="product-mobile-sticky-cta"
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 990,
+          padding: '10px 68px 10px 14px',
+          background: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(10px)',
+          borderTop: '1px solid #ECE7E1',
+          boxShadow: '0 -6px 20px rgba(0, 0, 0, 0.06)',
+        }}
+      >
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(retailMessage)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            padding: '12px 16px',
+            borderRadius: '4px',
+            background: '#1C1917',
+            color: '#FFFFFF',
+            fontSize: '12px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            textDecoration: 'none',
+          }}
+        >
+          <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '15px' }}></i>
+          <span>{product.is_out_of_stock ? 'Notify When Available' : 'Order via WhatsApp'}</span>
+        </a>
+      </div>
 
     </div>
   )

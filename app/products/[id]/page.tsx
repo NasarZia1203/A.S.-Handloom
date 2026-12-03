@@ -4,10 +4,13 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WhatsAppFloat from '@/components/WhatsAppFloat'
 import ProductDetailClient from '@/components/ProductDetailClient'
-import { getProductById, getStoredProducts, getSiteSettings } from '@/lib/data/store-manager'
+import { getProductById, getSiteSettings } from '@/lib/data/store-manager'
+import { deserializeSupabaseProduct, getAllMergedProducts } from '@/lib/data/supabase-products'
 import { createServerClient } from '@/lib/supabase/server'
 import type { Product } from '@/lib/types'
 import Link from 'next/link'
+
+export const dynamic = 'force-dynamic'
 
 interface ProductPageProps {
   params: Promise<{ id: string }>
@@ -29,11 +32,9 @@ const CATEGORY_SLUGS = [
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 async function findProduct(id: string): Promise<Product | null> {
-  // 1. Try local store manager
   const local = getProductById(id)
-  if (local) return local
 
-  // 2. Try Supabase by id (if UUID) or code
+  // Try Supabase first so live/Vercel updates take precedence, deserializing ASH_META
   try {
     const supabase = await createServerClient()
     let data = null
@@ -51,39 +52,19 @@ async function findProduct(id: string): Promise<Product | null> {
       const { data: byCode } = await supabase
         .from('products')
         .select('*')
-        .eq('code', id)
+        .eq('code', local?.code || id)
         .maybeSingle()
       data = byCode
     }
 
     if (data) {
-      return {
-        id: data.id,
-        code: data.code,
-        title: data.title || data.description,
-        description: data.description,
-        image_url: data.image_url,
-        secondary_image_url: data.secondary_image_url,
-        category: data.category,
-        product_type: data.product_type,
-        price: data.price ? Number(data.price) : undefined,
-        compare_at_price: data.compare_at_price ? Number(data.compare_at_price) : undefined,
-        wholesale_price: data.wholesale_price ? Number(data.wholesale_price) : undefined,
-        min_wholesale_qty: data.min_wholesale_qty || '10 Pieces',
-        is_on_sale: Boolean(data.is_on_sale),
-        is_ndd: Boolean(data.is_ndd),
-        is_out_of_stock: Boolean(data.is_out_of_stock),
-        gsm: data.gsm,
-        weight: data.weight,
-        is_active: data.is_active ?? true,
-        sort_order: data.sort_order ?? 0,
-      } as Product
+      return deserializeSupabaseProduct(data, local)
     }
-  } catch (err) {
+  } catch {
     // Supabase query fallback
   }
 
-  return null
+  return local || null
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
@@ -163,7 +144,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     )
   }
 
-  const allProducts = getStoredProducts()
+  const allProducts = await getAllMergedProducts()
   const settings = getSiteSettings()
 
   // Related products from the same category

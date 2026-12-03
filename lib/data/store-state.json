@@ -95,33 +95,6 @@
         "sort_order": 10
       }
     ],
-    "policies": {
-      "shipping-delivery": {
-        "title": "Shipping & Delivery Policy",
-        "last_updated": "November 2026",
-        "content": "At Linen Galaxy by A S Handloom, we take utmost care to ensure that your handloom sarees and fabric yardage reach you safely and promptly across India and abroad.\n\nDispatch Timeframe:\n• Next Day Dispatch (NDD) items: Packed and handed over to express courier partners within 24 hours of order confirmation.\n• Standard catalog weaves: Dispatched within 2 to 3 business days direct from our Bhagalpur loft.\n• Custom woven bulk rolls: Production timelines communicated directly upon loom scheduling.\n\nDelivery Estimates:\n• Metro Cities: 2 to 4 business days.\n• Rest of India: 4 to 6 business days.\n• Remote & Northeast Pincodes: 5 to 7 business days.\n\nTracking & Packaging:\nOnce your parcel is dispatched, you will receive real-time tracking details via WhatsApp. All sarees and fabrics are packed in weather-sealed artisan boxes to preserve handloom texture during transit.\n\nAll orders are shipped via Blue Dart, DTDC, Delhivery, or Speed Post. For commercial wholesale orders, dedicated freight cargo services are arranged with GST e-way bills."
-      },
-      "refund-cancellation": {
-        "title": "Refund & Cancellation Policy",
-        "last_updated": "November 2026",
-        "content": "Our commitment is to deliver authentic, heirloom-quality handloom textiles. We stand behind every weave crafted at our pit-looms.\n\nCancellations:\n• You may request cancellation of an order before it has been dispatched from our loft by contacting our WhatsApp support at +91 97981 41494.\n• Once an order has been dispatched and handed to the courier partner, cancellation is no longer possible.\n\nReturns & Replacements:\n• In the rare event that you receive a damaged piece, transit defect, or incorrect weave, please notify us within 48 hours of delivery with unboxing photos or video.\n• Approved returns will be replaced with an identical weave or a full refund issued to your bank account / UPI within 3 to 5 business days.\n• Items must be in unwashed, unworn, original fold condition with all tags and packaging intact.\n• Custom-cut fabric yardage (meter cuts from running bolts) and custom-dyed batches are prepared to specification and cannot be returned once cut."
-      },
-      "handloom-disclaimer": {
-        "title": "Handloom Disclaimer Policy",
-        "last_updated": "November 2026",
-        "content": "Handcrafted Authenticity:\nEvery saree, chadar, and meter of fabric at Linen Galaxy is woven by skilled artisans on traditional wooden pit-looms. Unlike mass-manufactured powerloom cloth, authentic handloom textiles naturally exhibit slight variations in weave density, subtle yarn slubs, texture nuances, and hand-block or hand-print positioning.\n\nThese characteristics are not defects; they are the proud hallmarks of human touch, heritage craftsmanship, and centuries-old weaving discipline.\n\nColor Accuracy:\nWe photograph our weaves under natural balanced daylight to represent colors as faithfully as possible. However, subtle tone variations may occur across different smartphone or laptop screens due to display calibration.\n\nWashing & Care Instructions:\n• Pure Silk & Organza: Strictly Dry Clean recommended.\n• Pure Linen & Khadi: Gentle hand wash in cold water using mild liquid detergent. Dry in shade.\n• Dark or naturally dyed fabrics: May release excess surface dye during first wash. Wash separately."
-      },
-      "privacy-policy": {
-        "title": "Privacy Policy",
-        "last_updated": "November 2026",
-        "content": "Linen Galaxy (A Unit of A S Handloom, Est. 2007) respects your privacy and is committed to protecting your personal information.\n\nInformation We Collect:\n• Contact Information: Name, delivery address, phone number, and email address provided during order placement or WhatsApp inquiries.\n• Transaction History: Details of products ordered and delivery status.\n\nHow We Use Your Information:\n• To fulfill, dispatch, and track your orders.\n• To provide customer service, order updates, and respond to your queries.\n• We do NOT sell, rent, or trade your personal data with any third-party advertisers.\n\nData Security:\nAll customer records are securely stored and accessible only to authorized staff for fulfillment purposes. For any privacy queries or data deletion requests, contact us at ashandloombgp@gmail.com or +91 97981 41494."
-      },
-      "terms-of-service": {
-        "title": "Terms of Service",
-        "last_updated": "November 2026",
-        "content": "Welcome to A S Handloom. By accessing our website (ashandloom.in) and ordering our handcrafted handloom textiles, you agree to these Terms of Service.\n\n1. Artisan Production:\nAll items listed are crafted by handloom weavers. Specifications such as GSM, weight, and meterage are measured with care but may carry minor artisan tolerances.\n\n2. Pricing & Commercials:\n• Retail prices shown are inclusive of applicable taxes unless specified.\n• Wholesale and B2B pricing is subject to Minimum Order Quantity (MOQ) and commercial GST invoicing (GSTIN 10AJXPA6956B1ZD).\n• We reserve the right to revise prices or discontinue products based on raw silk and flax yarn market rates.\n\n3. Intellectual Property:\nAll product photography, logo branding, weave descriptions, and editorial text are the exclusive property of A S Handloom.\n\n4. Governing Law:\nAny legal disputes arising from transactions shall be subject to the exclusive jurisdiction of the competent courts in Bhagalpur, Bihar, India."
-      }
-    },
     "outlets": [
       {
         "id": "as-handloom-main",
@@ -149,7 +122,34 @@
         "map_url": "https://maps.google.com/?q=Linen+Galaxy+Champanagar+Bhagalpur",
         "is_active": true
       }
-    ]
+    ],
+    "policies": {
+      "shipping-delivery": {
+        "title": "Shipping & Delivery Policy",
+        "last_updated": "November 2026",
+        "content": "At Linen Galaxy by A S Handloom, we take utmost care to ensure that your handloom sarees and fabric yardage reach you safely and promptly across India and abroad.\n\nDispatch Timeframe:\n• Next Day Dispatch (NDD) items: Packed and handed over to express courier partners within 24 hours of order confirmation.\n• Standard catalog weaves: Dispatched within 2 to 3 business days direct from our Bhagalpur loft.\n• Custom woven bulk rolls: Production timelines communicated directly upon loom scheduling.\n\nDelivery Estimates:\n• Metro Cities: 2 to 4 business days.\n• Rest of India: 4 to 6 business days.\n• Remote & Northeast Pincodes: 5 to 7 business days.\n\nTracking & Packaging:\nOnce your parcel is dispatched, you will receive real-time tracking details via WhatsApp. All sarees and fabrics are packed in weather-sealed artisan boxes to preserve handloom texture during transit.\n\nAll orders are shipped via Blue Dart, DTDC, Delhivery, or Speed Post. For commercial wholesale orders, dedicated freight cargo services are arranged with GST e-way bills."
+      },
+      "refund-cancellation": {
+        "title": "Refund & Cancellation Policy",
+        "last_updated": "November 2026",
+        "content": "Our commitment is to deliver authentic, heirloom-quality handloom textiles. We stand behind every weave crafted at our pit-looms.\n\nCancellations:\n• You may request cancellation of an order before it has been dispatched from our loft by contacting our WhatsApp support at +91 97981 41494.\n• Once an order has been dispatched and handed to the courier partner, cancellation is no longer possible.\n\nReturns & Replacements:\n• In the rare event that you receive a damaged piece, transit defect, or incorrect weave, please notify us within 48 hours of delivery with unboxing photos or video.\n• Approved returns will be replaced with an identical weave or a full refund issued to your bank account / UPI within 3 to 5 business days.\n• Items must be in unwashed, unworn, original fold condition with all tags and packaging intact.\n• Custom-cut fabric yardage (meter cuts from running bolts) and custom-dyed batches are prepared to specification and cannot be returned once cut."
+      },
+      "handloom-disclaimer": {
+        "title": "Handloom Disclaimer Policy",
+        "last_updated": "November 2026",
+        "content": "Handcrafted Authenticity:\nEvery saree, chadar, and meter of fabric at Linen Galaxy is woven by skilled artisans on traditional wooden pit-looms. Unlike mass-manufactured powerloom cloth, authentic handloom textiles naturally exhibit slight variations in weave density, subtle yarn slubs, texture nuances, and hand-block or hand-print positioning.\n\nThese characteristics are not defects; they are the proud hallmarks of human touch, heritage craftsmanship, and centuries-old weaving discipline.\n\nColor Accuracy:\nWe photograph our weaves under natural balanced daylight to represent colors as faithfully as possible. However, subtle tone variations may occur across different smartphone or laptop screens due to display calibration.\n\nWashing & Care Instructions:\n• Pure Silk & Organza: Strictly Dry Clean recommended.\n• Pure Linen & Khadi: Gentle hand wash in cold water using mild liquid detergent. Dry in shade.\n• Dark or naturally dyed fabrics: May release excess surface dye during first wash. Wash separately."
+      },
+      "privacy-policy": {
+        "title": "Privacy Policy",
+        "last_updated": "November 2026",
+        "content": "Linen Galaxy (A Unit of A S Handloom, Est. 2007) respects your privacy and is committed to protecting your personal information.\n\nInformation We Collect:\n• Contact Information: Name, delivery address, phone number, and email address provided during order placement or WhatsApp inquiries.\n• Transaction History: Details of products ordered and delivery status.\n\nHow We Use Your Information:\n• To fulfill, dispatch, and track your orders.\n• To provide customer service, order updates, and respond to your queries.\n• We do NOT sell, rent, or trade your personal data with any third-party advertisers.\n\nData Security:\nAll customer records are securely stored and accessible only to authorized staff for fulfillment purposes. For any privacy queries or data deletion requests, contact us at ashandloombgp@gmail.com or +91 97981 41494."
+      },
+      "terms-of-service": {
+        "title": "Terms of Service",
+        "last_updated": "November 2026",
+        "content": "Welcome to A S Handloom. By accessing our website (ashandloom.in) and ordering our handcrafted handloom textiles, you agree to these Terms of Service.\n\n1. Artisan Production:\nAll items listed are crafted by handloom weavers. Specifications such as GSM, weight, and meterage are measured with care but may carry minor artisan tolerances.\n\n2. Pricing & Commercials:\n• Retail prices shown are inclusive of applicable taxes unless specified.\n• Wholesale and B2B pricing is subject to Minimum Order Quantity (MOQ) and commercial GST invoicing (GSTIN 10AJXPA6956B1ZD).\n• We reserve the right to revise prices or discontinue products based on raw silk and flax yarn market rates.\n\n3. Intellectual Property:\nAll product photography, logo branding, weave descriptions, and editorial text are the exclusive property of A S Handloom.\n\n4. Governing Law:\nAny legal disputes arising from transactions shall be subject to the exclusive jurisdiction of the competent courts in Bhagalpur, Bihar, India."
+      }
+    }
   },
   "categories": [
     {
@@ -262,5 +262,65 @@
       "sort_order": 7
     }
   ],
-  "products": []
+  "products": [
+    {
+      "id": "fd2d850a-ed60-4275-aaee-93e3f201244e",
+      "code": "SAR7502",
+      "title": "Midnight Blossom Floral Linen Saree",
+      "description": "A bold jet-black linen base sets the stage for vibrant yellow and white lily prints on this striking drape. Detailed with a silver zari border, a sharp hot-pink edge piping, and dual-tone tassels, it transitions effortlessly from casual daywear to evening dinners",
+      "image_url": "https://res.cloudinary.com/dtmyjqrdv/image/upload/v1796220575/ashandloom/products/lpahwrlyuudxbsollj22.jpg",
+      "additional_images": [
+        "https://res.cloudinary.com/dtmyjqrdv/image/upload/v1796230087/ashandloom/products/wryjmws8buq3thp1kf8w.jpg",
+        "https://res.cloudinary.com/dtmyjqrdv/image/upload/v1796230087/ashandloom/products/eozgzdukjgos1ufkwrtv.jpg"
+      ],
+      "category": "saree",
+      "product_type": "Pure Linen",
+      "min_wholesale_qty": "10 Pieces",
+      "is_on_sale": false,
+      "is_ndd": true,
+      "is_out_of_stock": false,
+      "colors": [
+        "Natural Gold",
+        "Off-White"
+      ],
+      "sizes": [
+        "Standard Saree 6.3m (with blouse)"
+      ],
+      "is_active": true,
+      "sort_order": 0,
+      "created_at": "2026-12-02T14:10:55.044166+00:00",
+      "updated_at": "2026-12-03T06:14:17.654Z",
+      "secondary_image_url": "https://res.cloudinary.com/dtmyjqrdv/image/upload/v1796230086/ashandloom/products/prqfgk0athwsdffateiu.jpg",
+      "gsm": "",
+      "weight": "",
+      "price": 1599,
+      "compare_at_price": 2999
+    },
+    {
+      "id": "6c3f42c9-014c-45c0-9b65-1667c3108d5b",
+      "code": "SAR7501",
+      "title": "Ivory & Pastel Pink Floral Digital Print Linen Saree with Neon Tassels",
+      "description": "Crafted from lightweight, breathable linen, this crisp ivory saree features watercolor-style pink roses and sage foliage across the body. It's finished with a subtle silver zari border and playful neon green and white tassels along the pallu, making it ideal for daytime brunches and summer gatherings.",
+      "image_url": "https://res.cloudinary.com/dtmyjqrdv/image/upload/v1796107139/ashandloom/products/hue5hlcqtop74buhy0hu.jpg",
+      "category": "saree",
+      "product_type": "Pure Desi Silk",
+      "min_wholesale_qty": "10 Pieces",
+      "is_on_sale": false,
+      "is_ndd": false,
+      "is_out_of_stock": false,
+      "gsm": "",
+      "weight": "",
+      "colors": [
+        "Natural Gold",
+        "Off-White"
+      ],
+      "sizes": [
+        "Standard Saree 6.3m (with blouse)"
+      ],
+      "is_active": true,
+      "sort_order": 0,
+      "created_at": "2026-12-01T06:41:20.67425+00:00",
+      "updated_at": "2026-12-02T14:11:25.868Z"
+    }
+  ]
 }

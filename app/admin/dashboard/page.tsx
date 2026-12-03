@@ -1,10 +1,10 @@
-import { getStoredProducts } from '@/lib/data/store-manager'
+import { getAllMergedProducts } from '@/lib/data/supabase-products'
 import AdminDashboardClient from '@/components/admin/AdminDashboardClient'
 
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
-  const productList = getStoredProducts()
+  const productList = await getAllMergedProducts()
 
   const counts = {
     total: productList.length,

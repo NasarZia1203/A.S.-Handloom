@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import type { Product, ProductCategory } from '@/lib/types'
@@ -26,6 +26,18 @@ export default function ProductTable() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [activeType, setActiveType] = useState<string>('all')
   const [search, setSearch] = useState('')
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1)
@@ -174,75 +186,186 @@ export default function ProductTable() {
   }
 
   return (
-    <div className="pastel-card" style={{ padding: '28px', background: '#FFFFFF' }}>
-      {/* Category Pills Bar */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '14px', borderBottom: '1px solid rgba(197, 160, 89, 0.2)' }}>
+    <div className="pastel-card" style={{ padding: '16px 14px', background: '#FFFFFF' }}>
+      {/* Category Pills Bar (Primary Tabs + More.. Dropdown, No Scroller) */}
+      <div style={{ marginBottom: '14px' }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: '6px',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            paddingBottom: '10px',
+            borderBottom: '1px solid rgba(197, 160, 89, 0.2)',
+          }}
+        >
           <button
             onClick={() => {
               setActiveCategory('all')
               setActiveType('all')
+              setMoreMenuOpen(false)
             }}
             style={{
-              padding: '9px 18px',
+              padding: '6px 13px',
               borderRadius: '50px',
               border: activeCategory === 'all' ? 'none' : '1px solid rgba(197, 160, 89, 0.3)',
               background: activeCategory === 'all' ? 'linear-gradient(135deg, #B38728 0%, #D4AF37 50%, #C59B27 100%)' : '#FFFFFF',
               color: activeCategory === 'all' ? '#FFFFFF' : '#374151',
               fontWeight: activeCategory === 'all' ? 700 : 500,
-              fontSize: '13px',
+              fontSize: '10px',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              boxShadow: activeCategory === 'all' ? '0 4px 12px rgba(212, 175, 55, 0.35)' : 'none',
+              boxShadow: activeCategory === 'all' ? '0 3px 9px rgba(212, 175, 55, 0.35)' : 'none',
             }}
           >
             All Products
           </button>
 
-          {categories.map((cat) => (
+          {categories.slice(0, 4).map((cat) => (
             <button
               key={cat.id}
               onClick={() => {
                 setActiveCategory(cat.slug)
                 setActiveType('all')
+                setMoreMenuOpen(false)
               }}
               style={{
-                padding: '9px 18px',
+                padding: '6px 13px',
                 borderRadius: '50px',
                 border: activeCategory === cat.slug ? 'none' : '1px solid rgba(197, 160, 89, 0.3)',
                 background: activeCategory === cat.slug ? 'linear-gradient(135deg, #B38728 0%, #D4AF37 50%, #C59B27 100%)' : '#FFFFFF',
                 color: activeCategory === cat.slug ? '#FFFFFF' : '#374151',
                 fontWeight: activeCategory === cat.slug ? 700 : 500,
-                fontSize: '13px',
+                fontSize: '10px',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
-                boxShadow: activeCategory === cat.slug ? '0 4px 12px rgba(212, 175, 55, 0.35)' : 'none',
+                boxShadow: activeCategory === cat.slug ? '0 3px 9px rgba(212, 175, 55, 0.35)' : 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '5px',
               }}
             >
-              <i className={cat.icon} style={{ fontSize: '11px' }}></i>
+              <i className={cat.icon} style={{ fontSize: '9px' }}></i>
               <span>{cat.name}</span>
             </button>
           ))}
+
+          {categories.length > 4 && (() => {
+            const overflowCategories = categories.slice(4)
+            const activeOverflow = overflowCategories.find((c) => c.slug === activeCategory)
+            return (
+              <div ref={moreMenuRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={() => setMoreMenuOpen((prev) => !prev)}
+                  style={{
+                    padding: '6px 13px',
+                    borderRadius: '50px',
+                    border: activeOverflow ? 'none' : '1px solid rgba(197, 160, 89, 0.3)',
+                    background: activeOverflow
+                      ? 'linear-gradient(135deg, #B38728 0%, #D4AF37 50%, #C59B27 100%)'
+                      : moreMenuOpen
+                        ? '#FFF9E6'
+                        : '#FFFFFF',
+                    color: activeOverflow ? '#FFFFFF' : '#374151',
+                    fontWeight: activeOverflow ? 700 : 600,
+                    fontSize: '10px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    boxShadow: activeOverflow ? '0 3px 9px rgba(212, 175, 55, 0.35)' : 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  {activeOverflow ? (
+                    <>
+                      <i className={activeOverflow.icon} style={{ fontSize: '9px' }}></i>
+                      <span>More.. ({activeOverflow.name})</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>More..</span>
+                    </>
+                  )}
+                  <i
+                    className={`fas fa-chevron-${moreMenuOpen ? 'up' : 'down'}`}
+                    style={{ fontSize: '8.5px', opacity: 0.85 }}
+                  ></i>
+                </button>
+
+                {moreMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      left: 0,
+                      minWidth: '185px',
+                      background: '#FFFFFF',
+                      border: '1px solid rgba(197, 160, 89, 0.35)',
+                      borderRadius: '10px',
+                      boxShadow: '0 10px 24px rgba(17, 24, 39, 0.12)',
+                      padding: '6px',
+                      zIndex: 40,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '3px',
+                    }}
+                  >
+                    {overflowCategories.map((cat) => {
+                      const isSelected = activeCategory === cat.slug
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveCategory(cat.slug)
+                            setActiveType('all')
+                            setMoreMenuOpen(false)
+                          }}
+                          style={{
+                            padding: '6px 9px',
+                            borderRadius: '7px',
+                            border: 'none',
+                            background: isSelected ? '#FFF9E6' : 'transparent',
+                            color: isSelected ? '#996515' : '#374151',
+                            fontWeight: isSelected ? 700 : 500,
+                            fontSize: '10px',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            transition: 'background 0.15s ease',
+                          }}
+                        >
+                          <i className={cat.icon} style={{ fontSize: '9.5px', color: '#B38728', width: '13px', textAlign: 'center' }}></i>
+                          <span>{cat.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
         </div>
 
         {/* Sub-types row if available */}
         {subTypes.length > 0 && (
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#996515', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '9px', alignItems: 'center' }}>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#996515', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Weave Types:
             </span>
             <button
               onClick={() => setActiveType('all')}
               style={{
-                padding: '4px 12px',
+                padding: '3px 9px',
                 borderRadius: '50px',
                 border: activeType === 'all' ? '1px solid #D4AF37' : '1px solid #E5E7EB',
                 background: activeType === 'all' ? '#FFF9E6' : '#FFFFFF',
                 color: activeType === 'all' ? '#996515' : '#6B7280',
-                fontSize: '11px',
+                fontSize: '8.5px',
                 fontWeight: activeType === 'all' ? 700 : 500,
                 cursor: 'pointer',
               }}
@@ -254,12 +377,12 @@ export default function ProductTable() {
                 key={idx}
                 onClick={() => setActiveType(type)}
                 style={{
-                  padding: '4px 12px',
+                  padding: '3px 9px',
                   borderRadius: '50px',
                   border: activeType === type ? '1px solid #D4AF37' : '1px solid #E5E7EB',
                   background: activeType === type ? '#FFF9E6' : '#FFFFFF',
                   color: activeType === type ? '#996515' : '#6B7280',
-                  fontSize: '11px',
+                  fontSize: '8.5px',
                   fontWeight: activeType === type ? 700 : 500,
                   cursor: 'pointer',
                 }}
@@ -272,18 +395,18 @@ export default function ProductTable() {
       </div>
 
       {/* Search and Controls Row */}
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '24px' }}>
-        <div style={{ flex: 1, minWidth: '280px' }}>
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
+        <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
           <div style={{ position: 'relative' }}>
             <i
               className="fas fa-search"
               style={{
                 position: 'absolute',
-                left: '16px',
+                left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: '#9CA3AF',
-                fontSize: '14px',
+                fontSize: '10.5px',
               }}
             />
             <input
@@ -293,10 +416,10 @@ export default function ProductTable() {
               onChange={(e) => setSearch(e.target.value)}
               style={{
                 width: '100%',
-                padding: '12px 16px 12px 44px',
-                border: '1.5px solid rgba(197, 160, 89, 0.3)',
-                borderRadius: '12px',
-                fontSize: '14px',
+                padding: '9px 12px 9px 32px',
+                border: '1px solid rgba(197, 160, 89, 0.3)',
+                borderRadius: '9px',
+                fontSize: '10.5px',
                 outline: 'none',
                 background: '#FAF8F5',
                 color: '#111827',
@@ -313,10 +436,10 @@ export default function ProductTable() {
             setCurrentPage(1)
           }}
           style={{
-            padding: '12px 14px',
-            border: '1.5px solid rgba(197, 160, 89, 0.3)',
-            borderRadius: '12px',
-            fontSize: '13px',
+            padding: '9px 11px',
+            border: '1px solid rgba(197, 160, 89, 0.3)',
+            borderRadius: '9px',
+            fontSize: '10px',
             cursor: 'pointer',
             background: '#FFFFFF',
             color: '#111827',
@@ -346,8 +469,8 @@ export default function ProductTable() {
         </div>
       )}
 
-      {/* Table */}
-      <div style={{ overflowX: 'auto' }}>
+      {/* Desktop Table */}
+      <div className="admin-table-desktop" style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
             <tr style={{ background: '#FAF8F5' }}>
@@ -366,12 +489,12 @@ export default function ProductTable() {
                   key={header.key}
                   onClick={() => header.sortable && handleSort(header.key)}
                   style={{
-                    padding: '14px 16px',
-                    fontSize: '11px',
+                    padding: '10px 11px',
+                    fontSize: '8.5px',
                     fontWeight: 700,
                     color: '#4B5563',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
+                    letterSpacing: '0.06em',
                     borderBottom: '1px solid rgba(197, 160, 89, 0.25)',
                     cursor: header.sortable ? 'pointer' : 'default',
                   }}
@@ -419,13 +542,13 @@ export default function ProductTable() {
                     }}
                   >
                     {/* Image & Description */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <td style={{ padding: '10px 11px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div
                           style={{
-                            width: '52px',
-                            height: '52px',
-                            borderRadius: '12px',
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '9px',
                             overflow: 'hidden',
                             background: '#F5EFEB',
                             flexShrink: 0,
@@ -437,16 +560,16 @@ export default function ProductTable() {
                             src={product.image_url}
                             alt={product.code}
                             fill
-                            sizes="52px"
+                            sizes="40px"
                             style={{ objectFit: 'cover' }}
                           />
                         </div>
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: '14px', color: '#111827' }}>
+                          <div style={{ fontWeight: 700, fontSize: '10.5px', color: '#111827' }}>
                             {product.title || product.description}
                           </div>
                           {product.title && product.description !== product.title && (
-                            <div style={{ fontSize: '12px', color: '#6B7280', maxWidth: '320px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: '9px', color: '#6B7280', maxWidth: '280px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {product.description}
                             </div>
                           )}
@@ -455,16 +578,16 @@ export default function ProductTable() {
                     </td>
 
                     {/* Code */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                    <td style={{ padding: '10px 11px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'flex-start' }}>
                         <span
                           style={{
                             background: '#FFF9E6',
                             color: '#996515',
                             border: '1px solid rgba(212, 175, 55, 0.45)',
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            fontSize: '12px',
+                            padding: '3px 7px',
+                            borderRadius: '5px',
+                            fontSize: '9.5px',
                             fontWeight: 700,
                             fontFamily: 'monospace',
                           }}
@@ -472,19 +595,19 @@ export default function ProductTable() {
                           {product.code}
                         </span>
 
-                        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap' }}>
                           {product.is_on_sale && (
-                            <span style={{ background: '#FEE2E2', color: '#B91C1C', fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                            <span style={{ background: '#FEE2E2', color: '#B91C1C', fontSize: '7.5px', fontWeight: 800, padding: '1.5px 5px', borderRadius: '3px' }}>
                               SALE
                             </span>
                           )}
                           {product.is_ndd && (
-                            <span style={{ background: '#D1FAE5', color: '#065F46', fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                            <span style={{ background: '#D1FAE5', color: '#065F46', fontSize: '7.5px', fontWeight: 800, padding: '1.5px 5px', borderRadius: '3px' }}>
                               ⚡ NDD
                             </span>
                           )}
                           {product.secondary_image_url && (
-                            <span title="Secondary hover image active" style={{ color: '#D4AF37', fontSize: '10px' }}>
+                            <span title="Secondary hover image active" style={{ color: '#D4AF37', fontSize: '8.5px' }}>
                               <i className="fas fa-magic"></i>
                             </span>
                           )}
@@ -493,25 +616,25 @@ export default function ProductTable() {
                     </td>
 
                     {/* Category & Type */}
-                    <td style={{ padding: '14px 16px' }}>
+                    <td style={{ padding: '10px 11px' }}>
                       <div>
                         <span
                           style={{
                             background: badgeStyle.bg,
                             color: badgeStyle.text,
                             border: `1px solid ${badgeStyle.border}`,
-                            padding: '3px 10px',
+                            padding: '2px 8px',
                             borderRadius: '50px',
-                            fontSize: '11px',
+                            fontSize: '8.5px',
                             fontWeight: 700,
                             display: 'inline-block',
-                            marginBottom: '4px',
+                            marginBottom: '3px',
                           }}
                         >
                           {product.category.toUpperCase()}
                         </span>
                         {product.product_type && (
-                          <div style={{ fontSize: '11px', color: '#4B5563', fontWeight: 600 }}>
+                          <div style={{ fontSize: '8.5px', color: '#4B5563', fontWeight: 600 }}>
                             {product.product_type}
                           </div>
                         )}
@@ -519,45 +642,50 @@ export default function ProductTable() {
                     </td>
 
                     {/* Retail Price */}
-                    <td style={{ padding: '14px 16px' }}>
+                    <td style={{ padding: '10px 11px' }}>
                       {product.price ? (
                         <div>
-                          {product.compare_at_price && product.compare_at_price > product.price && (
-                            <div style={{ textDecoration: 'line-through', fontSize: '11px', color: '#9CA3AF' }}>
-                              ₹{product.compare_at_price.toLocaleString('en-IN')}
-                            </div>
-                          )}
-                          <div style={{ fontWeight: 700, fontSize: '14px', color: product.is_on_sale ? '#DC2626' : '#111827' }}>
+                          <div style={{ fontWeight: 700, fontSize: '10.5px', color: (product.is_on_sale || (product.compare_at_price && product.compare_at_price > product.price)) ? '#DC2626' : '#111827' }}>
                             ₹{product.price.toLocaleString('en-IN')}
                           </div>
+                          {product.compare_at_price && product.compare_at_price > product.price && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                              <span style={{ textDecoration: 'line-through', fontSize: '8.5px', color: '#9CA3AF' }}>
+                                ₹{product.compare_at_price.toLocaleString('en-IN')}
+                              </span>
+                              <span style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '7.5px', fontWeight: 800, padding: '1px 4px', borderRadius: '3px' }}>
+                                SAVE {Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)}%
+                              </span>
+                            </div>
+                          )}
                         </div>
                       ) : (
-                        <span style={{ fontSize: '12px', color: '#9CA3AF', fontStyle: 'italic' }}>
+                        <span style={{ fontSize: '9px', color: '#9CA3AF', fontStyle: 'italic' }}>
                           Quote basis
                         </span>
                       )}
                     </td>
 
                     {/* Wholesale Price */}
-                    <td style={{ padding: '14px 16px' }}>
+                    <td style={{ padding: '10px 11px' }}>
                       {product.wholesale_price ? (
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: '13px', color: '#059669' }}>
+                          <div style={{ fontWeight: 700, fontSize: '10px', color: '#059669' }}>
                             ₹{product.wholesale_price.toLocaleString('en-IN')}
                           </div>
                           {product.min_wholesale_qty && (
-                            <div style={{ fontSize: '10px', color: '#6B7280' }}>
+                            <div style={{ fontSize: '8px', color: '#6B7280' }}>
                               Min: {product.min_wholesale_qty}
                             </div>
                           )}
                         </div>
                       ) : (
-                        <span style={{ fontSize: '12px', color: '#9CA3AF' }}>—</span>
+                        <span style={{ fontSize: '9px', color: '#9CA3AF' }}>—</span>
                       )}
                     </td>
 
                     {/* GSM / Weight */}
-                    <td style={{ padding: '14px 16px', fontSize: '12px', color: '#4B5563' }}>
+                    <td style={{ padding: '10px 11px', fontSize: '9px', color: '#4B5563' }}>
                       {product.gsm && (
                         <div>
                           <strong>GSM:</strong> {product.gsm}
@@ -572,15 +700,15 @@ export default function ProductTable() {
                     </td>
 
                     {/* Stock Toggle */}
-                    <td style={{ padding: '14px 16px' }}>
+                    <td style={{ padding: '10px 11px' }}>
                       <button
                         onClick={() => handleToggleStock(product.id, Boolean(product.is_out_of_stock))}
                         style={{
-                          padding: '4px 10px',
+                          padding: '3px 8px',
                           borderRadius: '50px',
                           border: product.is_out_of_stock ? '1px solid #D1D5DB' : '1px solid #A7F3D0',
                           cursor: 'pointer',
-                          fontSize: '11px',
+                          fontSize: '8.5px',
                           fontWeight: 700,
                           background: product.is_out_of_stock ? '#F3F4F6' : '#ECFDF5',
                           color: product.is_out_of_stock ? '#4B5563' : '#059669',
@@ -591,15 +719,15 @@ export default function ProductTable() {
                     </td>
 
                     {/* Status Toggle */}
-                    <td style={{ padding: '14px 16px' }}>
+                    <td style={{ padding: '10px 11px' }}>
                       <button
                         onClick={() => handleToggleActive(product.id, product.is_active)}
                         style={{
-                          padding: '4px 12px',
+                          padding: '3px 9px',
                           borderRadius: '50px',
                           border: 'none',
                           cursor: 'pointer',
-                          fontSize: '11px',
+                          fontSize: '8.5px',
                           fontWeight: 700,
                           background: product.is_active ? '#ECFDF5' : '#F3F4F6',
                           color: product.is_active ? '#059669' : '#6B7280',
@@ -610,35 +738,35 @@ export default function ProductTable() {
                     </td>
 
                     {/* Actions */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', gap: '8px' }}>
+                    <td style={{ padding: '10px 11px' }}>
+                      <div style={{ display: 'flex', gap: '6px' }}>
                         <button
                           onClick={() => router.push(`/admin/dashboard/products/${product.id}`)}
                           style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
+                            padding: '5px 9px',
+                            borderRadius: '6px',
                             border: '1px solid rgba(197, 160, 89, 0.4)',
                             background: '#FFFFFF',
                             color: '#B38728',
                             cursor: 'pointer',
-                            fontSize: '12px',
+                            fontSize: '9px',
                             fontWeight: 700,
                           }}
                         >
-                          <i className="fas fa-edit" style={{ marginRight: '4px' }}></i>
+                          <i className="fas fa-edit" style={{ marginRight: '3px' }}></i>
                           Edit
                         </button>
 
                         <button
                           onClick={() => handleDelete(product.id, product.code)}
                           style={{
-                            padding: '6px 10px',
-                            borderRadius: '8px',
+                            padding: '5px 8px',
+                            borderRadius: '6px',
                             border: '1px solid rgba(239, 68, 68, 0.25)',
                             background: '#FEF2F2',
                             color: '#DC2626',
                             cursor: 'pointer',
-                            fontSize: '12px',
+                            fontSize: '9px',
                           }}
                         >
                           <i className="fas fa-trash-alt"></i>
@@ -653,23 +781,193 @@ export default function ProductTable() {
         </table>
       </div>
 
+      {/* Mobile Product Card List (<= 768px) */}
+      <div className="admin-cards-mobile">
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '32px 12px', color: '#6B7280', fontSize: '11px' }}>
+            <i className="fas fa-spinner fa-spin" style={{ fontSize: '18px', color: '#D4AF37' }}></i>
+            <div style={{ marginTop: '8px' }}>Loading catalog items...</div>
+          </div>
+        ) : products.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '32px 12px', color: '#6B7280', fontSize: '11px' }}>
+            No masterpieces found matching your search.
+          </div>
+        ) : (
+          products.map((product) => {
+            const badgeStyle = getCategoryColor(product.category)
+            return (
+              <div
+                key={`mob-${product.id}`}
+                style={{
+                  border: '1px solid rgba(197, 160, 89, 0.25)',
+                  borderRadius: '12px',
+                  padding: '10px',
+                  background: '#FAF8F5',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <div
+                    style={{
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      background: '#F5EFEB',
+                      flexShrink: 0,
+                      position: 'relative',
+                      border: '1px solid rgba(197, 160, 89, 0.25)',
+                    }}
+                  >
+                    <Image
+                      src={product.image_url}
+                      alt={product.code}
+                      fill
+                      sizes="48px"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: '11px', color: '#111827', lineHeight: 1.3 }}>
+                      {product.title || product.description}
+                    </div>
+                    <div style={{ display: 'flex', gap: '5px', alignItems: 'center', flexWrap: 'wrap', marginTop: '4px' }}>
+                      <span
+                        style={{
+                          background: '#FFF9E6',
+                          color: '#996515',
+                          border: '1px solid rgba(212, 175, 55, 0.45)',
+                          padding: '1.5px 6px',
+                          borderRadius: '4px',
+                          fontSize: '9px',
+                          fontWeight: 700,
+                          fontFamily: 'monospace',
+                        }}
+                      >
+                        {product.code}
+                      </span>
+                      <span
+                        style={{
+                          background: badgeStyle.bg,
+                          color: badgeStyle.text,
+                          border: `1px solid ${badgeStyle.border}`,
+                          padding: '1.5px 6px',
+                          borderRadius: '50px',
+                          fontSize: '8.5px',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {product.category.toUpperCase()}
+                      </span>
+                      {product.price ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <span style={{ fontWeight: 700, fontSize: '10px', color: (product.is_on_sale || (product.compare_at_price && product.compare_at_price > product.price)) ? '#DC2626' : '#111827' }}>
+                            ₹{product.price.toLocaleString('en-IN')}
+                          </span>
+                          {product.compare_at_price && product.compare_at_price > product.price && (
+                            <>
+                              <span style={{ textDecoration: 'line-through', fontSize: '8.5px', color: '#9CA3AF' }}>
+                                ₹{product.compare_at_price.toLocaleString('en-IN')}
+                              </span>
+                              <span style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '7.5px', fontWeight: 800, padding: '1px 4px', borderRadius: '3px' }}>
+                                SAVE {Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)}%
+                              </span>
+                            </>
+                          )}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid rgba(197, 160, 89, 0.15)' }}>
+                  <div style={{ display: 'flex', gap: '5px' }}>
+                    <button
+                      onClick={() => handleToggleStock(product.id, Boolean(product.is_out_of_stock))}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '50px',
+                        border: product.is_out_of_stock ? '1px solid #D1D5DB' : '1px solid #A7F3D0',
+                        fontSize: '8.5px',
+                        fontWeight: 700,
+                        background: product.is_out_of_stock ? '#F3F4F6' : '#ECFDF5',
+                        color: product.is_out_of_stock ? '#4B5563' : '#059669',
+                      }}
+                    >
+                      {product.is_out_of_stock ? 'Sold Out' : 'In Stock'}
+                    </button>
+                    <button
+                      onClick={() => handleToggleActive(product.id, product.is_active)}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '50px',
+                        border: 'none',
+                        fontSize: '8.5px',
+                        fontWeight: 700,
+                        background: product.is_active ? '#ECFDF5' : '#F3F4F6',
+                        color: product.is_active ? '#059669' : '#6B7280',
+                      }}
+                    >
+                      {product.is_active ? 'Active' : 'Inactive'}
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      onClick={() => router.push(`/admin/dashboard/products/${product.id}`)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(197, 160, 89, 0.45)',
+                        background: '#FFFFFF',
+                        color: '#B38728',
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <i className="fas fa-edit" style={{ marginRight: '3px' }}></i>
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(product.id, product.code)}
+                      style={{
+                        padding: '4px 9px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(239, 68, 68, 0.25)',
+                        background: '#FEF2F2',
+                        color: '#DC2626',
+                        fontSize: '9.5px',
+                      }}
+                    >
+                      <i className="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
       {/* Pagination */}
       {totalPages > 1 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(197, 160, 89, 0.2)' }}>
-          <div style={{ fontSize: '13px', color: '#6B7280' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '18px', paddingTop: '12px', borderTop: '1px solid rgba(197, 160, 89, 0.2)' }}>
+          <div style={{ fontSize: '10px', color: '#6B7280' }}>
             Page {currentPage} of {totalPages}
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px' }}>
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
               style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
+                padding: '5px 11px',
+                borderRadius: '6px',
                 border: '1px solid #D1D5DB',
                 background: currentPage <= 1 ? '#F3F4F6' : '#FFFFFF',
                 cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
-                fontSize: '12px',
+                fontSize: '9.5px',
               }}
             >
               Previous
@@ -678,12 +976,12 @@ export default function ProductTable() {
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
               style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
+                padding: '5px 11px',
+                borderRadius: '6px',
                 border: '1px solid #D1D5DB',
                 background: currentPage >= totalPages ? '#F3F4F6' : '#FFFFFF',
                 cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
-                fontSize: '12px',
+                fontSize: '9.5px',
               }}
             >
               Next

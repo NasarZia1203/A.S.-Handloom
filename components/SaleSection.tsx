@@ -129,14 +129,7 @@ export default function SaleSection({
             </p>
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-              gap: '24px',
-              marginBottom: '36px',
-            }}
-          >
+          <div className="resp-cards-grid" style={{ marginBottom: '36px' }}>
             {filteredItems.slice(0, 8).map((product) => (
               <ProductCard
                 key={product.id}

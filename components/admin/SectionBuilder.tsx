@@ -86,12 +86,12 @@ export default function SectionBuilder() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.8rem', color: '#111827', margin: 0 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', color: '#111827', margin: 0 }}>
             Modular Homepage Section Builder
           </h2>
-          <p style={{ color: '#6B7280', fontSize: '0.9rem', margin: '4px 0 0' }}>
+          <p style={{ color: '#6B7280', fontSize: '0.72rem', margin: '3px 0 0' }}>
             Customize section headings, subheadings, toggle visibility, and re-order their placement on the website.
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function SectionBuilder() {
           onClick={handleSave}
           disabled={saving}
           className="btn-pastel-primary"
-          style={{ padding: '12px 26px', fontSize: '0.92rem' }}
+          style={{ padding: '9px 18px', fontSize: '10.5px' }}
         >
           <i className="fas fa-save"></i>
           <span>{saving ? 'Saving Placements...' : 'Save Website Layout'}</span>

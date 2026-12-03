@@ -95,7 +95,7 @@ export default function ProductCarousel({
           </span>
         </div>
 
-        {items.length > visibleCount && (
+        {items.length > visibleCount && visibleCount > 1 && (
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               onClick={goToPrevious}
@@ -162,32 +162,47 @@ export default function ProductCarousel({
         )}
       </div>
 
-      {/* Cards Deck Container */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '24px',
-          overflow: 'hidden',
-          padding: '12px 2px 24px',
-        }}
-      >
-        {items.slice(currentIndex, currentIndex + visibleCount).map((item) => (
-          <div
-            key={item.id}
-            style={{
-              flex: `0 0 calc(${100 / visibleCount}% - ${(24 * (visibleCount - 1)) / visibleCount}px)`,
-              minWidth: '260px',
-            }}
-          >
-            <ProductCard
-              product={item}
-              variant={variant}
-              showPrices={showPrices}
-              showWholesalePrices={showWholesalePrices}
-            />
-          </div>
-        ))}
-      </div>
+      {/* Cards Deck Container: Mobile horizontal peek strip vs Desktop carousel */}
+      {visibleCount === 1 ? (
+        <div className="mobile-peek-strip" style={{ padding: '8px 2px 16px' }}>
+          {items.map((item) => (
+            <div key={item.id}>
+              <ProductCard
+                product={item}
+                variant={variant}
+                showPrices={showPrices}
+                showWholesalePrices={showWholesalePrices}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            gap: '24px',
+            overflow: 'hidden',
+            padding: '12px 2px 24px',
+          }}
+        >
+          {items.slice(currentIndex, currentIndex + visibleCount).map((item) => (
+            <div
+              key={item.id}
+              style={{
+                flex: `0 0 calc(${100 / visibleCount}% - ${(24 * (visibleCount - 1)) / visibleCount}px)`,
+                minWidth: '240px',
+              }}
+            >
+              <ProductCard
+                product={item}
+                variant={variant}
+                showPrices={showPrices}
+                showWholesalePrices={showWholesalePrices}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

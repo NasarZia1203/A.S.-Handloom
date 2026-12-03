@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { getStoredProducts, upsertStoredProduct, deleteStoredProduct } from '@/lib/data/store-manager'
+import { deserializeSupabaseProduct, serializeProductDescription, stripProductMeta } from '@/lib/data/supabase-products'
 import type { Product } from '@/lib/types'
+
+export const dynamic = 'force-dynamic'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -14,30 +17,35 @@ export async function GET(
 
   // 1. Check local store
   const allProducts = getStoredProducts()
-  let product = allProducts.find((p) => p.id === id || p.code === id)
+  const localProduct = allProducts.find((p) => p.id === id || p.code === id)
+  let product = localProduct
 
-  // 2. Check Supabase
-  if (!product) {
-    try {
-      const supabase = await createServerClient()
-      if (UUID_REGEX.test(id)) {
-        const { data } = await supabase.from('products').select('*').eq('id', id).maybeSingle()
-        if (data) product = data as Product
-      }
-      if (!product) {
-        const { data: byCode } = await supabase.from('products').select('*').eq('code', id).maybeSingle()
-        if (byCode) product = byCode as Product
-      }
-    } catch {
-      // Supabase fetch fallback
+  // 2. Check Supabase (always deserialize metadata and merge with local fallback)
+  try {
+    const supabase = await createServerClient()
+    let sbRow = null
+    if (UUID_REGEX.test(id)) {
+      const { data } = await supabase.from('products').select('*').eq('id', id).maybeSingle()
+      if (data) sbRow = data
     }
+    if (!sbRow) {
+      const { data: byCode } = await supabase.from('products').select('*').eq('code', id).maybeSingle()
+      if (byCode) sbRow = byCode
+    }
+    if (sbRow) {
+      product = deserializeSupabaseProduct(sbRow, localProduct)
+    }
+  } catch {
+    // Supabase fetch fallback
   }
 
   if (!product) {
     return NextResponse.json({ error: 'Product not found' }, { status: 404 })
   }
 
-  return NextResponse.json(product)
+  return NextResponse.json(product, {
+    headers: { 'Cache-Control': 'no-store, max-age=0' },
+  })
 }
 
 // PATCH — update product by id
@@ -48,55 +56,40 @@ export async function PATCH(
   const { id } = await params
   const body = await request.json()
 
-  // Find existing product in store or Supabase
+  // Find existing product in store and/or Supabase
   const allProducts = getStoredProducts()
-  let existing = allProducts.find((p) => p.id === id || p.code === id)
+  const localExisting = allProducts.find(
+    (p) => p.id === id || p.code === id || (body.code && p.code === String(body.code).trim().toUpperCase())
+  )
+  let existing = localExisting
 
-  if (!existing) {
-    try {
-      const supabase = await createServerClient()
-      if (UUID_REGEX.test(id)) {
-        const { data } = await supabase.from('products').select('*').eq('id', id).maybeSingle()
-        if (data) {
-          existing = {
-            id: data.id,
-            code: data.code,
-            title: data.title || data.description,
-            description: data.description,
-            image_url: data.image_url,
-            category: data.category,
-            is_active: data.is_active ?? true,
-            sort_order: data.sort_order ?? 0,
-          }
-        }
-      }
-      if (!existing) {
-        const { data: byCode } = await supabase.from('products').select('*').eq('code', id).maybeSingle()
-        if (byCode) {
-          existing = {
-            id: byCode.id,
-            code: byCode.code,
-            title: byCode.title || byCode.description,
-            description: byCode.description,
-            image_url: byCode.image_url,
-            category: byCode.category,
-            is_active: byCode.is_active ?? true,
-            sort_order: byCode.sort_order ?? 0,
-          }
-        }
-      }
-    } catch {
-      // Supabase fetch fallback
+  try {
+    const supabase = await createServerClient()
+    let sbRow = null
+    if (UUID_REGEX.test(id)) {
+      const { data } = await supabase.from('products').select('*').eq('id', id).maybeSingle()
+      if (data) sbRow = data
     }
+    if (!sbRow) {
+      const lookupCode = localExisting?.code || (body.code ? String(body.code).trim().toUpperCase() : id)
+      const { data: byCode } = await supabase.from('products').select('*').eq('code', lookupCode).maybeSingle()
+      if (byCode) sbRow = byCode
+    }
+    if (sbRow) {
+      existing = deserializeSupabaseProduct(sbRow, localExisting)
+    }
+  } catch {
+    // Supabase fetch fallback
   }
 
   // Fallback: If still not found, construct an entry using body so save never fails
   if (!existing) {
+    const cleanDesc = stripProductMeta(body.description || '')
     existing = {
       id,
       code: body.code ? String(body.code).trim().toUpperCase() : `PRD-${Date.now()}`,
-      title: body.title || body.description || '',
-      description: body.description || '',
+      title: body.title || cleanDesc,
+      description: cleanDesc,
       image_url: body.image_url || '',
       category: body.category || 'saree',
       is_active: true,
@@ -111,6 +104,16 @@ export async function PATCH(
     updated_at: new Date().toISOString(),
   }
 
+  if ('description' in body && typeof body.description === 'string') {
+    updatedProduct.description = stripProductMeta(body.description)
+  }
+  if ('title' in body) {
+    updatedProduct.title = body.title ? String(body.title).trim() : updatedProduct.description
+  }
+  if ('code' in body && body.code) {
+    updatedProduct.code = String(body.code).trim().toUpperCase()
+  }
+
   // Handle numbers, booleans, and arrays safely
   if ('price' in body) updatedProduct.price = body.price !== '' && body.price !== undefined ? Number(body.price) : undefined
   if ('compare_at_price' in body) updatedProduct.compare_at_price = body.compare_at_price !== '' && body.compare_at_price !== undefined ? Number(body.compare_at_price) : undefined
@@ -119,6 +122,11 @@ export async function PATCH(
   if ('is_ndd' in body) updatedProduct.is_ndd = Boolean(body.is_ndd)
   if ('is_out_of_stock' in body) updatedProduct.is_out_of_stock = Boolean(body.is_out_of_stock)
   if ('secondary_image_url' in body) updatedProduct.secondary_image_url = body.secondary_image_url ? String(body.secondary_image_url).trim() : undefined
+  if ('additional_images' in body) {
+    updatedProduct.additional_images = Array.isArray(body.additional_images)
+      ? body.additional_images.filter((u: unknown) => typeof u === 'string' && u.trim().length > 0).slice(0, 4)
+      : []
+  }
   if ('sort_order' in body) updatedProduct.sort_order = Number(body.sort_order) || 0
   if ('colors' in body && typeof body.colors === 'string') {
     updatedProduct.colors = body.colors.split(',').map((c: string) => c.trim()).filter(Boolean)
@@ -127,31 +135,39 @@ export async function PATCH(
     updatedProduct.sizes = body.sizes.split(',').map((s: string) => s.trim()).filter(Boolean)
   }
 
-  const saved = upsertStoredProduct(updatedProduct)
+  let saved = upsertStoredProduct(updatedProduct)
 
-  // Also update in Supabase
+  // Also update in Supabase (persisting title & extended fields in description metadata)
   try {
     const supabase = await createServerClient()
-    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-    if (UUID_REGEX.test(id)) {
-      await supabase.from('products').update({
-        code: saved.code,
-        description: saved.description,
-        image_url: saved.image_url,
-        category: saved.category,
-        is_active: saved.is_active,
-        sort_order: saved.sort_order,
-      }).eq('id', id)
+    const payload = {
+      code: saved.code,
+      description: serializeProductDescription(saved),
+      image_url: saved.image_url,
+      category: saved.category,
+      is_active: saved.is_active,
+      sort_order: saved.sort_order,
+    }
+    if (UUID_REGEX.test(saved.id)) {
+      const { data: sbUpdated } = await supabase
+        .from('products')
+        .update(payload)
+        .eq('id', saved.id)
+        .select()
+        .single()
+      if (sbUpdated) {
+        saved = deserializeSupabaseProduct(sbUpdated, saved)
+      }
     } else {
-      // Upsert by code if non-UUID
-      await supabase.from('products').upsert({
-        code: saved.code,
-        description: saved.description,
-        image_url: saved.image_url,
-        category: saved.category,
-        is_active: saved.is_active,
-        sort_order: saved.sort_order,
-      }, { onConflict: 'code' })
+      const { data: sbUpserted } = await supabase
+        .from('products')
+        .upsert(payload, { onConflict: 'code' })
+        .select()
+        .single()
+      if (sbUpserted?.id) {
+        deleteStoredProduct(saved.id)
+        saved = upsertStoredProduct(deserializeSupabaseProduct(sbUpserted, saved))
+      }
     }
   } catch {
     // Supabase write error handled silently

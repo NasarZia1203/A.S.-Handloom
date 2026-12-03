@@ -44,9 +44,8 @@ export default function AdminLoginPage() {
 
   return (
     <div
+      className="admin-login-shell"
       style={{
-        display: 'flex',
-        minHeight: '100vh',
         background: 'linear-gradient(135deg, #0A0F1D 0%, #131E2E 50%, #1B2838 100%)',
         position: 'relative',
         overflow: 'hidden',
@@ -91,13 +90,8 @@ export default function AdminLoginPage() {
 
       {/* Left Side - Heritage Branding */}
       <div
+        className="admin-login-left"
         style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '48px',
           position: 'relative',
           zIndex: 1,
         }}
@@ -164,7 +158,7 @@ export default function AdminLoginPage() {
             By A S Handloom (Est. 2007). Direct portal for catalog inventory, wholesale pricing, and doorstep retail orders.
           </p>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '30px' }}>
+          <div className="admin-login-features" style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '30px' }}>
             {[
               { icon: 'fas fa-boxes', text: 'Catalog & Inventory Control (32+ Weaves)' },
               { icon: 'fas fa-truck-fast', text: 'Online Delivery & Direct Order Processing' },
@@ -207,17 +201,14 @@ export default function AdminLoginPage() {
 
       {/* Right Side - Login Form */}
       <div
+        className="admin-login-right"
         style={{
-          flex: 1,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '48px',
           position: 'relative',
           zIndex: 1,
         }}
       >
         <div
+          className="resp-card-pad"
           style={{
             width: '100%',
             maxWidth: '430px',
@@ -225,7 +216,6 @@ export default function AdminLoginPage() {
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
             borderRadius: '24px',
-            padding: '44px 38px',
             border: '1px solid rgba(197, 160, 89, 0.25)',
             boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.65)',
           }}

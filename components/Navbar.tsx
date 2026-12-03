@@ -98,7 +98,7 @@ export default function Navbar() {
     { href: '/#outlets', label: 'OUTLETS' },
     { href: '/#wholesale', label: 'WHOLESALE' },
     { href: '/contact', label: 'CONTACT', isRoute: true },
-    { href: '/admin/login', label: 'LOGIN', isRoute: true },
+    // { href: '/admin/login', label: 'LOGIN', isRoute: true },
   ]
 
   const colHeaderStyle: React.CSSProperties = {
@@ -128,6 +128,7 @@ export default function Navbar() {
     >
       {/* Top Announcement Bar (Linen World Style) */}
       <div
+        className="navbar-announcement"
         style={{
           background: '#FAF8F5',
           borderBottom: '1px solid #ECE7E1',
@@ -142,6 +143,7 @@ export default function Navbar() {
           alignItems: 'center',
           justifyContent: 'center',
           gap: '12px',
+          flexWrap: 'wrap',
         }}
       >
         <span>HANDWOVEN</span>
@@ -162,6 +164,7 @@ export default function Navbar() {
         }}
       >
         <div
+          className="navbar-main-inner"
           style={{
             maxWidth: '1480px',
             margin: '0 auto',
@@ -237,9 +240,10 @@ export default function Navbar() {
           </div>
 
           {/* Center Column: Text-Only Luxury Typography (No Image Logo) */}
-          <div style={{ textAlign: 'center', flexShrink: 0, padding: '0 16px' }}>
+          <div className="navbar-brand-wrap" style={{ textAlign: 'center', flexShrink: 0, padding: '0 16px' }}>
             <Link
               href="/"
+              className="navbar-brand-link"
               style={{
                 textDecoration: 'none',
                 display: 'flex',
@@ -248,6 +252,7 @@ export default function Navbar() {
               }}
             >
               <span
+                className="navbar-brand-title"
                 style={{
                   fontFamily: 'var(--font-heading), "Playfair Display", Georgia, serif',
                   fontSize: '1.48rem',
@@ -261,6 +266,7 @@ export default function Navbar() {
                 A S HANDLOOM
               </span>
               <span
+                className="navbar-brand-sub"
                 style={{
                   fontSize: '0.58rem',
                   letterSpacing: '0.22em',
@@ -826,6 +832,7 @@ export default function Navbar() {
               >
                 Contact Us
               </Link>
+              {/* Admin accesses login via direct /admin/login URL
               <Link
                 href="/admin/login"
                 onClick={() => setMenuOpen(false)}
@@ -833,6 +840,7 @@ export default function Navbar() {
               >
                 Login
               </Link>
+              */}
             </div>
 
             <div style={{ marginTop: 'auto', paddingTop: '22px', borderTop: '1px solid #ECE7E1' }}>

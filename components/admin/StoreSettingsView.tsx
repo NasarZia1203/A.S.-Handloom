@@ -114,13 +114,13 @@ export default function StoreSettingsView() {
   }
 
   return (
-    <div style={{ maxWidth: '840px' }}>
+    <div style={{ width: '100%' }}>
       {/* Header */}
-      <div style={{ marginBottom: '28px' }}>
-        <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.8rem', color: '#111827', margin: 0 }}>
+      <div style={{ marginBottom: '20px' }}>
+        <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', color: '#111827', margin: 0 }}>
           Store Configuration & Global Price Master
         </h2>
-        <p style={{ color: '#6B7280', fontSize: '0.9rem', margin: '4px 0 0' }}>
+        <p style={{ color: '#6B7280', fontSize: '0.72rem', margin: '3px 0 0' }}>
           Control price visibility across the entire website, manage brand titles, and enterprise details.
         </p>
       </div>
@@ -128,20 +128,20 @@ export default function StoreSettingsView() {
       {message && (
         <div
           style={{
-            padding: '16px 20px',
-            borderRadius: '12px',
+            padding: '12px 15px',
+            borderRadius: '10px',
             background: '#F0F7F2',
-            border: '1.5px solid rgba(45, 106, 79, 0.3)',
+            border: '1px solid rgba(45, 106, 79, 0.3)',
             color: '#2D6A4F',
-            marginBottom: '26px',
+            marginBottom: '18px',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            fontSize: '0.94rem',
+            gap: '9px',
+            fontSize: '0.74rem',
             fontWeight: 600,
           }}
         >
-          <i className="fas fa-check-circle" style={{ fontSize: '18px' }}></i>
+          <i className="fas fa-check-circle" style={{ fontSize: '14px' }}></i>
           <span>{message}</span>
         </div>
       )}
@@ -150,35 +150,35 @@ export default function StoreSettingsView() {
       <div
         className="pastel-card"
         style={{
-          padding: '32px',
-          borderRadius: '24px',
+          padding: '20px',
+          borderRadius: '16px',
           background: settings.show_prices
             ? 'linear-gradient(135deg, #FFFFFF 0%, #FFF9E6 100%)'
             : '#FFFFFF',
-          border: '2px solid rgba(212, 175, 55, 0.45)',
-          boxShadow: '0 12px 32px rgba(17, 24, 39, 0.08)',
-          marginBottom: '32px',
+          border: '1.5px solid rgba(212, 175, 55, 0.45)',
+          boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
+          marginBottom: '22px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
-          <div style={{ maxWidth: '520px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+          <div style={{ maxWidth: '580px' }}>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '8.5px',
                 textTransform: 'uppercase',
-                letterSpacing: '0.12em',
+                letterSpacing: '0.1em',
                 color: '#B38728',
                 fontWeight: 700,
                 display: 'block',
-                marginBottom: '6px',
+                marginBottom: '4px',
               }}
             >
               Master Commercial Switch
             </span>
-            <h3 style={{ fontSize: '1.45rem', fontWeight: 700, color: '#111827', margin: '0 0 8px' }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', margin: '0 0 6px' }}>
               Website-Wide Product Pricing
             </h3>
-            <p style={{ fontSize: '0.92rem', color: '#4B5563', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '0.72rem', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>
               {settings.show_prices
                 ? 'PRICES ENABLED: Visitors and wholesale clients see retail rates (₹) and wholesale tiers across all pages.'
                 : 'PRICES DISABLED: All catalog prices are hidden across the entire website. Product cards will display "Price on Request / Inquire on WhatsApp". Ideal for quote-only or export trade.'}
@@ -271,7 +271,7 @@ export default function StoreSettingsView() {
         </h3>
 
         <form onSubmit={handleSaveDetails} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
                 Store Brand Name
@@ -440,7 +440,7 @@ export default function StoreSettingsView() {
               }
 
               return (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '18px' }}>
                   {currentOutlets.slice(0, 2).map((outlet, idx) => (
                     <div
                       key={outlet.id || idx}
@@ -609,7 +609,7 @@ export default function StoreSettingsView() {
             })()}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
                 Proprietor
@@ -649,7 +649,7 @@ export default function StoreSettingsView() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
                 Direct Phone
@@ -796,7 +796,7 @@ export default function StoreSettingsView() {
         {/* Active Policy Editor Fields */}
         {settings.policies && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
                   Policy Title

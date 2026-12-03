@@ -15,17 +15,16 @@ export default function WholesaleRetailBanner({
   return (
     <section 
       id="wholesale" 
-      className="section-lux" 
+      className="section-lux resp-section" 
       style={{ 
         background: '#FAF8F5', 
         borderTop: '1px solid rgba(197, 160, 89, 0.25)', 
         borderBottom: '1px solid rgba(197, 160, 89, 0.25)',
-        padding: '90px 0',
       }}
     >
       <div className="container-lux">
         {/* Section Header with Golden Ratio typography */}
-        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 56px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 44px' }}>
           <span className="golden-eyebrow" style={{ color: '#B38728' }}>
             Two Channels • One Master Handloom House
           </span>
@@ -38,17 +37,12 @@ export default function WholesaleRetailBanner({
         </div>
 
         {/* 3D Dual Tier Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '36px',
-        }}>
+        <div className="resp-grid-2">
           {/* Card 1: Retail Patrons */}
           <ThreeDTilt intensity={8}>
             <div
-              className="pastel-card"
+              className="pastel-card resp-card-pad"
               style={{
-                padding: '42px 36px',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
@@ -60,7 +54,7 @@ export default function WholesaleRetailBanner({
               }}
             >
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '26px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '22px' }}>
                   <div
                     style={{
                       width: '56px',
@@ -130,9 +124,8 @@ export default function WholesaleRetailBanner({
           {/* Card 2: Wholesale & Bulk Orders */}
           <ThreeDTilt intensity={8}>
             <div
-              className="pastel-card"
+              className="pastel-card resp-card-pad"
               style={{
-                padding: '42px 36px',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
@@ -144,7 +137,7 @@ export default function WholesaleRetailBanner({
               }}
             >
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '26px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '22px' }}>
                   <div
                     style={{
                       width: '56px',

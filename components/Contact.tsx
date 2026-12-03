@@ -76,10 +76,10 @@ export default function Contact({
   })
 
   return (
-    <section id="contact" className="section-lux" style={{ background: '#FAF8F5', padding: '90px 0' }}>
+    <section id="contact" className="section-lux resp-section" style={{ background: '#FAF8F5' }}>
       <div className="container-lux">
         {/* Section Header */}
-        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 56px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 44px' }}>
           <span className="golden-eyebrow" style={{ color: '#B38728' }}>
             Direct Delivery • Retail & Wholesale Dispatch
           </span>
@@ -91,16 +91,11 @@ export default function Contact({
           </p>
         </div>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '40px',
-        }}>
+        <div className="resp-grid-2">
           {/* Order Calculator & Form */}
           <div 
-            className="pastel-card" 
+            className="pastel-card resp-card-pad" 
             style={{ 
-              padding: '38px 34px', 
               background: '#FFFFFF',
               borderRadius: '28px',
               border: '1.5px solid rgba(197, 160, 89, 0.25)',
@@ -108,14 +103,7 @@ export default function Contact({
             }}
           >
             {/* Channel Switcher Tabs */}
-            <div style={{
-              display: 'flex',
-              background: '#F5EFEB',
-              borderRadius: '50px',
-              padding: '5px',
-              marginBottom: '30px',
-              gap: '6px',
-            }}>
+            <div className="contact-tabs-bar">
               {[
                 { id: 'retail', label: 'Retail Order', icon: 'fas fa-shopping-bag' },
                 { id: 'wholesale', label: 'Wholesale Bolts', icon: 'fas fa-boxes' },
@@ -131,20 +119,21 @@ export default function Contact({
                     else setQuantity('Complete Swatch Kit')
                   }}
                   style={{
-                    flex: 1,
-                    padding: '11px 14px',
+                    flex: '1 1 110px',
+                    padding: '10px 12px',
                     borderRadius: '50px',
                     border: 'none',
                     background: orderType === tab.id ? '#FFFFFF' : 'transparent',
                     color: orderType === tab.id ? '#111827' : '#6B7280',
                     fontWeight: orderType === tab.id ? 700 : 600,
-                    fontSize: '0.84rem',
+                    fontSize: '0.8rem',
                     cursor: 'pointer',
                     boxShadow: orderType === tab.id ? '0 4px 14px rgba(17, 24, 39, 0.08)' : 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '6px',
+                    whiteSpace: 'nowrap',
                     transition: 'all 0.25s ease',
                   }}
                 >
@@ -177,7 +166,7 @@ export default function Contact({
             )}
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '18px' }}>
                 <div>
                   <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '7px' }}>
                     Full Name *
@@ -211,7 +200,7 @@ export default function Contact({
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '18px' }}>
                 <div>
                   <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '7px' }}>
                     Delivery City & Pincode *
@@ -298,9 +287,8 @@ export default function Contact({
           {/* Business Credentials & Artisan Facility */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div 
-              className="pastel-card" 
+              className="pastel-card resp-card-pad" 
               style={{ 
-                padding: '34px 28px', 
                 background: '#FFFFFF',
                 borderRadius: '28px',
                 border: '1.5px solid rgba(197, 160, 89, 0.25)',

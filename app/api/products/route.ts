@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
-import { getStoredProducts, upsertStoredProduct } from '@/lib/data/store-manager'
+import { upsertStoredProduct, deleteStoredProduct } from '@/lib/data/store-manager'
+import { getAllMergedProducts, serializeProductDescription, stripProductMeta } from '@/lib/data/supabase-products'
 import type { Product } from '@/lib/types'
+
+export const dynamic = 'force-dynamic'
 
 // GET — public and admin, returns products with flexible category and sub-type filtering
 export async function GET(request: Request) {
@@ -17,34 +20,7 @@ export async function GET(request: Request) {
   const sortBy = searchParams.get('sort_by') || 'sort_order'
   const sortOrder = searchParams.get('sort_order') === 'desc' ? 'desc' : 'asc'
 
-  // Load from robust store manager
-  let allItems = getStoredProducts()
-
-  // Try fetching fresh data from Supabase if available
-  try {
-    const supabase = await createServerClient()
-    const { data, error } = await supabase.from('products').select('*')
-    if (!error && data && data.length > 0) {
-      // Merge with stored products to keep rich fields (price, gsm, weight)
-      allItems = data.map((sbProd) => {
-        const local = allItems.find((p) => p.id === sbProd.id || p.code === sbProd.code)
-        return {
-          ...local,
-          ...sbProd,
-          price: sbProd.price ?? local?.price,
-          wholesale_price: sbProd.wholesale_price ?? local?.wholesale_price,
-          gsm: sbProd.gsm ?? local?.gsm,
-          weight: sbProd.weight ?? local?.weight,
-          product_type: sbProd.product_type ?? local?.product_type,
-          colors: sbProd.colors ?? local?.colors,
-          sizes: sbProd.sizes ?? local?.sizes,
-          variants: sbProd.variants ?? local?.variants,
-        }
-      })
-    }
-  } catch {
-    // Continue with stored products
-  }
+  const allItems = await getAllMergedProducts()
 
   // Filter by active status
   let filtered = admin ? allItems : allItems.filter((p) => p.is_active)
@@ -91,10 +67,10 @@ export async function GET(request: Request) {
   if (!admin) {
     const limitNum = limit ? parseInt(limit, 10) : undefined
     const products = limitNum ? filtered.slice(0, limitNum) : filtered
-    return NextResponse.json({
-      products,
-      total,
-    })
+    return NextResponse.json(
+      { products, total },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   }
 
   // Paginated admin request
@@ -102,14 +78,17 @@ export async function GET(request: Request) {
   const offset = (page - 1) * perPage
   const paginated = filtered.slice(offset, offset + perPage)
 
-  return NextResponse.json({
-    products: paginated,
-    total,
-    page,
-    perPage,
-    totalPages,
-    hasMore: page < totalPages,
-  })
+  return NextResponse.json(
+    {
+      products: paginated,
+      total,
+      page,
+      perPage,
+      totalPages,
+      hasMore: page < totalPages,
+    },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+  )
 }
 
 // POST — creates or adds product with complete variant and specification support
@@ -148,11 +127,12 @@ export async function POST(request: Request) {
       )
     }
 
+    const cleanDesc = stripProductMeta(String(description))
     const newProduct: Product = {
       id: `prod-${Date.now()}`,
       code: String(code).trim().toUpperCase(),
-      title: title ? String(title).trim() : String(description).trim(),
-      description: String(description).trim(),
+      title: title ? String(title).trim() : cleanDesc,
+      description: cleanDesc,
       image_url,
       secondary_image_url: secondary_image_url ? String(secondary_image_url).trim() : undefined,
       additional_images: Array.isArray(additional_images) ? additional_images : [],
@@ -177,21 +157,31 @@ export async function POST(request: Request) {
     }
 
     // Persist in store manager
-    const saved = upsertStoredProduct(newProduct)
+    let saved = upsertStoredProduct(newProduct)
 
-    // Also attempt write to Supabase if available
+    // Also attempt write to Supabase if available (embedding extended fields in description metadata)
     try {
       const supabase = await createServerClient()
-      await supabase.from('products').insert([
-        {
-          code: saved.code,
-          description: saved.description,
-          image_url: saved.image_url,
-          category: saved.category,
-          is_active: saved.is_active,
-          sort_order: saved.sort_order,
-        },
-      ])
+      const { data: sbData } = await supabase
+        .from('products')
+        .insert([
+          {
+            code: saved.code,
+            description: serializeProductDescription(saved),
+            image_url: saved.image_url,
+            category: saved.category,
+            is_active: saved.is_active,
+            sort_order: saved.sort_order,
+          },
+        ])
+        .select()
+        .single()
+
+      if (sbData?.id) {
+        const tempId = saved.id
+        deleteStoredProduct(tempId)
+        saved = upsertStoredProduct({ ...saved, id: sbData.id })
+      }
     } catch {
       // Supabase offline/migration fallback
     }

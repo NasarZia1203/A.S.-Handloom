@@ -82,18 +82,18 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
   return (
     <div>
       {/* Page Header with Round Boutique Section */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px', marginBottom: '32px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           {/* Round Boutique Avatar / Showcase */}
           <div
             style={{
               position: 'relative',
-              width: '88px',
-              height: '88px',
+              width: '66px',
+              height: '66px',
               borderRadius: '50%',
-              padding: '4px',
+              padding: '3px',
               background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.5) 0%, rgba(255, 255, 255, 0.98) 50%, rgba(197, 160, 89, 0.5) 100%)',
-              boxShadow: '0 8px 24px rgba(212, 175, 55, 0.25), 0 0 0 1px rgba(212, 175, 55, 0.4)',
+              boxShadow: '0 6px 18px rgba(212, 175, 55, 0.25), 0 0 0 1px rgba(212, 175, 55, 0.4)',
               flexShrink: 0,
             }}
           >
@@ -116,17 +116,17 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
           </div>
 
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
               <span
                 style={{
                   background: '#FFF9E6',
                   color: '#996515',
                   border: '1px solid rgba(212, 175, 55, 0.4)',
                   borderRadius: '50px',
-                  padding: '4px 12px',
-                  fontSize: '11px',
+                  padding: '3px 9px',
+                  fontSize: '8.5px',
                   fontWeight: 700,
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.07em',
                   textTransform: 'uppercase',
                 }}
               >
@@ -135,14 +135,14 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
             </div>
             <h1 style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: '2.2rem',
+              fontSize: '1.65rem',
               fontWeight: 700,
               color: '#111827',
-              margin: '4px 0 6px',
+              margin: '2px 0 4px',
             }}>
               A S Handloom Master Admin Center
             </h1>
-            <p style={{ color: '#4B5563', fontSize: '0.92rem', margin: 0 }}>
+            <p style={{ color: '#4B5563', fontSize: '0.72rem', margin: 0 }}>
               Manage wholesale rolls, retail sarees, Chadars, custom weave types, modular section layout, and global price controls.
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
         <Link
           href="/admin/dashboard/products/new"
           className="btn-pastel-primary"
-          style={{ padding: '13px 26px' }}
+          style={{ padding: '9px 18px', fontSize: '10.5px' }}
         >
           <i className="fas fa-plus"></i>
           <span>Add New Product</span>
@@ -162,9 +162,9 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '18px',
-          marginBottom: '36px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
+          gap: '12px',
+          marginBottom: '22px',
         }}
       >
         {stats.map((stat, idx) => (
@@ -172,39 +172,39 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
             <div
               className="pastel-card"
               style={{
-                padding: '20px 18px',
+                padding: '14px 12px',
                 background: '#FFFFFF',
-                borderRadius: '18px',
-                border: `1.5px solid ${stat.border}`,
-                boxShadow: '0 6px 18px -4px rgba(17, 24, 39, 0.05)',
+                borderRadius: '14px',
+                border: `1px solid ${stat.border}`,
+                boxShadow: '0 4px 12px -3px rgba(17, 24, 39, 0.05)',
                 height: '100%',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '8px' }}>
                 <div
                   style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '10px',
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '8px',
                     background: stat.bg,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: stat.color,
-                    fontSize: '16px',
+                    fontSize: '12px',
                     flexShrink: 0,
                   }}
                 >
                   <i className={stat.icon}></i>
                 </div>
-                <div style={{ fontSize: '12px', fontWeight: 600, color: '#4B5563' }}>
+                <div style={{ fontSize: '9.5px', fontWeight: 600, color: '#4B5563' }}>
                   {stat.label}
                 </div>
               </div>
               <div
                 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontSize: '2.1rem',
+                  fontSize: '1.55rem',
                   fontWeight: 700,
                   color: '#111827',
                   lineHeight: 1.1,
@@ -212,7 +212,7 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
               >
                 {stat.value}
               </div>
-              <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '4px' }}>
+              <div style={{ fontSize: '8.5px', color: '#6B7280', marginTop: '3px' }}>
                 {stat.sub}
               </div>
             </div>
@@ -224,14 +224,14 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
       <div
         style={{
           display: 'flex',
-          gap: '10px',
+          gap: '6px',
           background: '#FFFFFF',
-          padding: '8px',
+          padding: '6px',
           borderRadius: '50px',
-          border: '1.5px solid rgba(197, 160, 89, 0.25)',
-          boxShadow: '0 4px 16px rgba(17, 24, 39, 0.04)',
-          marginBottom: '32px',
-          overflowX: 'auto',
+          border: '1px solid rgba(197, 160, 89, 0.25)',
+          boxShadow: '0 3px 12px rgba(17, 24, 39, 0.04)',
+          marginBottom: '20px',
+          flexWrap: 'wrap',
         }}
       >
         {[
@@ -245,8 +245,8 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
             onClick={() => setActiveTab(tab.id as any)}
             style={{
               flex: 1,
-              minWidth: '200px',
-              padding: '12px 20px',
+              minWidth: '150px',
+              padding: '8px 14px',
               borderRadius: '50px',
               border: 'none',
               background: activeTab === tab.id
@@ -254,13 +254,13 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
                 : 'transparent',
               color: activeTab === tab.id ? '#FFFFFF' : '#4B5563',
               fontWeight: activeTab === tab.id ? 700 : 600,
-              fontSize: '13px',
+              fontSize: '10px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
-              boxShadow: activeTab === tab.id ? '0 4px 14px rgba(212, 175, 55, 0.35)' : 'none',
+              gap: '6px',
+              boxShadow: activeTab === tab.id ? '0 3px 10px rgba(212, 175, 55, 0.35)' : 'none',
               transition: 'all 0.25s ease',
               whiteSpace: 'nowrap',
             }}

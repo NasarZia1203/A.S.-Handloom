@@ -623,13 +623,7 @@ function CatalogContent() {
 
       {/* Product Grid */}
       {!loading && filteredProducts.length > 0 && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '24px 20px',
-          }}
-        >
+        <div className="resp-cards-grid">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}

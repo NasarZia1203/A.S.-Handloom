@@ -22,12 +22,12 @@ export default function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false)
 
-  // Primary and secondary hover image
+  // Only load 2 images on the card: Primary + Secondary (if available)
   const primaryImg = product.image_url
-  let secondaryImg = product.secondary_image_url
-  if (!secondaryImg && product.additional_images && product.additional_images.length > 0) {
-    secondaryImg = product.additional_images[0]
-  }
+  const secondaryImg =
+    [product.secondary_image_url, ...(product.additional_images || [])].find(
+      (u): u is string => Boolean(u && u.trim() && u.trim() !== primaryImg?.trim())
+    ) || ''
 
   // Price calculations
   const originalPrice = product.compare_at_price
@@ -53,6 +53,7 @@ export default function ProductCard({
 
   return (
     <div
+      className={`product-card-root${isHovered ? ' is-hovered' : ''}${product.is_out_of_stock ? ' is-oos' : ''}${secondaryImg ? ' has-secondary' : ''}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
@@ -69,6 +70,7 @@ export default function ProductCard({
     >
       {/* Product Image Frame with Smooth Image Dissolve on Hover */}
       <div
+        className="product-card-img-wrap"
         style={{
           position: 'relative',
           width: '100%',
@@ -91,28 +93,29 @@ export default function ProductCard({
             alt={product.title || product.description}
             fill
             sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 320px"
+            className="product-card-img product-card-primary"
             style={{
               objectFit: 'cover',
-              transition: 'opacity 0.4s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)',
-              opacity: product.is_out_of_stock ? (isHovered && secondaryImg ? 0 : 0.75) : (isHovered && secondaryImg ? 0 : 1),
+              zIndex: 1,
+              opacity: isHovered && secondaryImg ? 0 : product.is_out_of_stock ? 0.75 : undefined,
               filter: product.is_out_of_stock ? 'grayscale(70%)' : 'none',
-              transform: isHovered ? 'scale(1.04)' : 'scale(1)',
             }}
           />
 
-          {/* Secondary Hover View (Crossfade) */}
+          {/* Secondary Hover View (Instant swap on hover, preloaded) */}
           {secondaryImg && (
             <Image
               src={secondaryImg}
               alt={`${product.title || product.description} - Alternate View`}
               fill
+              loading="eager"
               sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 320px"
+              className="product-card-img product-card-secondary"
               style={{
                 objectFit: 'cover',
-                transition: 'opacity 0.4s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                opacity: product.is_out_of_stock ? (isHovered ? 0.75 : 0) : (isHovered ? 1 : 0),
+                zIndex: 2,
+                opacity: isHovered ? (product.is_out_of_stock ? 0.75 : 1) : undefined,
                 filter: product.is_out_of_stock ? 'grayscale(70%)' : 'none',
-                transform: isHovered ? 'scale(1.04)' : 'scale(1)',
               }}
             />
           )}
@@ -156,14 +159,14 @@ export default function ProductCard({
                 background: '#DC2626',
                 color: '#FFFFFF',
                 padding: '3px 8px',
-                borderRadius: '3px',
-                fontSize: '10px',
+                borderRadius: '4px',
+                fontSize: '9.5px',
                 fontWeight: 700,
-                letterSpacing: '0.06em',
+                letterSpacing: '0.05em',
                 textTransform: 'uppercase',
               }}
             >
-              {discountPercent > 0 ? `${discountPercent}% OFF` : 'SALE'}
+              {discountPercent > 0 ? `SAVE ${discountPercent}%` : 'SALE'}
             </span>
           )}
 
@@ -190,8 +193,9 @@ export default function ProductCard({
           )}
         </div>
 
-        {/* Top Right Code Tag */}
+        {/* Top Right Code Tag (Desktop) */}
         <div
+          className="product-card-code-tag"
           style={{
             position: 'absolute',
             top: '10px',
@@ -215,10 +219,39 @@ export default function ProductCard({
             {product.code}
           </span>
         </div>
+
+        {/* Mobile Quick-Order '+' Corner Button (Linen World Style) */}
+        <a
+          href={`https://wa.me/919798141494?text=${encodeURIComponent(retailMessage)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Quick order ${product.code} on WhatsApp`}
+          className="product-card-mobile-plus"
+          style={{
+            position: 'absolute',
+            bottom: '8px',
+            right: '8px',
+            width: '30px',
+            height: '30px',
+            borderRadius: '6px',
+            background: 'rgba(255, 255, 255, 0.96)',
+            color: '#1C1917',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '13px',
+            boxShadow: '0 3px 10px rgba(0, 0, 0, 0.14)',
+            border: '1px solid rgba(0,0,0,0.06)',
+            textDecoration: 'none',
+            zIndex: 4,
+          }}
+        >
+          <i className="fas fa-plus" style={{ fontSize: '11px' }}></i>
+        </a>
       </div>
 
       {/* Product Details Content */}
       <div
+        className="product-card-body"
         style={{
           padding: '16px 16px 14px',
           display: 'flex',
@@ -231,12 +264,12 @@ export default function ProductCard({
           {/* Sub-type or Category Hint */}
           <div
             style={{
-              fontSize: '10.5px',
+              fontSize: '10px',
               fontWeight: 600,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               color: '#8A7B6D',
-              marginBottom: '5px',
+              marginBottom: '4px',
             }}
           >
             {product.product_type || product.category}
@@ -248,6 +281,7 @@ export default function ProductCard({
             style={{ textDecoration: 'none' }}
           >
             <h4
+              className="product-card-title"
               style={{
                 fontSize: '0.98rem',
                 fontWeight: 600,
@@ -268,12 +302,23 @@ export default function ProductCard({
           </Link>
 
           {/* Pricing Row */}
-          <div style={{ marginBottom: '14px', marginTop: '6px' }}>
+          <div style={{ marginBottom: '12px', marginTop: '4px' }}>
             {showPrices && currentPrice > 0 ? (
               <div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                <div className="product-card-price-row" style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                  <span
+                    className="product-card-price-val"
+                    style={{
+                      fontSize: '1.18rem',
+                      fontWeight: 700,
+                      color: hasDiscount ? '#DC2626' : '#1C1917',
+                    }}
+                  >
+                    ₹{currentPrice.toLocaleString('en-IN')}
+                  </span>
                   {hasDiscount && (
                     <span
+                      className="product-card-strike"
                       style={{
                         fontSize: '0.92rem',
                         color: '#9CA3AF',
@@ -284,16 +329,7 @@ export default function ProductCard({
                       ₹{originalPrice?.toLocaleString('en-IN')}
                     </span>
                   )}
-                  <span
-                    style={{
-                      fontSize: '1.18rem',
-                      fontWeight: 700,
-                      color: hasDiscount ? '#DC2626' : '#1C1917',
-                    }}
-                  >
-                    ₹{currentPrice.toLocaleString('en-IN')}
-                  </span>
-                  <span style={{ fontSize: '10.5px', color: '#8A7B6D', textTransform: 'uppercase', fontWeight: 600 }}>
+                  <span className="product-card-retail-unit" style={{ fontSize: '10.5px', color: '#8A7B6D', textTransform: 'uppercase', fontWeight: 600 }}>
                     Retail {unit}
                   </span>
                 </div>
@@ -301,6 +337,7 @@ export default function ProductCard({
                 {/* Wholesale Rate (ONLY shown if showWholesalePrices is true) */}
                 {showWholesalePrices && product.wholesale_price && (
                   <div
+                    className="product-card-wholesale-pill"
                     style={{
                       fontSize: '11.5px',
                       color: '#92400E',
@@ -324,11 +361,11 @@ export default function ProductCard({
             ) : (
               <div
                 style={{
-                  fontSize: '11.5px',
+                  fontSize: '11px',
                   fontWeight: 600,
                   color: '#4B5563',
                   background: '#F3F4F6',
-                  padding: '4px 8px',
+                  padding: '3px 8px',
                   borderRadius: '3px',
                   display: 'inline-block',
                 }}
@@ -339,8 +376,9 @@ export default function ProductCard({
           </div>
         </div>
 
-        {/* Clean Editorial Action Deck (Linen World Style) */}
+        {/* Clean Editorial Action Deck (Desktop View) */}
         <div
+          className="product-card-desktop-actions"
           style={{
             display: 'flex',
             flexDirection: 'column',

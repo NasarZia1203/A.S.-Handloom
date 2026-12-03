@@ -22,16 +22,16 @@ export default function OurShops({
   return (
     <section
       id="outlets"
+      className="resp-section"
       style={{
-        padding: '90px 0',
         background: '#FAF8F5',
         borderBottom: '1px solid #ECE7E1',
       }}
     >
-      <div className="container-lux" style={{ width: '100%', maxWidth: '1480px', margin: '0 auto', padding: '0 20px' }}>
+      <div className="container-lux">
         
         {/* Section Header */}
-        <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 54px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 42px' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -70,14 +70,7 @@ export default function OurShops({
         </div>
 
         {/* 2-Column Outlets Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '36px',
-            alignItems: 'stretch',
-          }}
-        >
+        <div className="resp-grid-2">
           {activeOutlets.map((outlet, idx) => {
             const rawPhone = (outlet.whatsapp || outlet.phone || '919798141494').replace(/[^0-9]/g, '')
             const isLinenGalaxy = outlet.id.includes('linen-galaxy')

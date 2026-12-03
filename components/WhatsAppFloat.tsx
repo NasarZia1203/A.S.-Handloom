@@ -27,11 +27,8 @@ export default function WhatsAppFloat() {
 
   return (
     <div
+      className="whatsapp-float-wrap"
       style={{
-        position: 'fixed',
-        bottom: '24px',
-        right: '24px',
-        zIndex: 1000,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
@@ -78,16 +75,14 @@ export default function WhatsAppFloat() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with A S Handloom on WhatsApp"
+        className="whatsapp-float-btn"
         style={{
-          width: '58px',
-          height: '58px',
           borderRadius: '50%',
           background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
           color: '#FFFFFF',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '30px',
           boxShadow: '0 8px 26px rgba(18, 140, 126, 0.45)',
           textDecoration: 'none',
           border: '2px solid rgba(255, 255, 255, 0.4)',

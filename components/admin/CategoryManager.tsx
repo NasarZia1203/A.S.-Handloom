@@ -148,12 +148,12 @@ export default function CategoryManager() {
   return (
     <div>
       {/* Header bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.8rem', color: '#111827', margin: 0 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', color: '#111827', margin: 0 }}>
             Categories & Sub-Types Architecture
           </h2>
-          <p style={{ color: '#6B7280', fontSize: '0.9rem', margin: '4px 0 0' }}>
+          <p style={{ color: '#6B7280', fontSize: '0.72rem', margin: '3px 0 0' }}>
             Manage product categories (Sarees, Fabrics, Chadars, Suits, Gamchas, Lungis) and add specific weave types.
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function CategoryManager() {
         <button
           onClick={() => setShowAddCategoryModal(true)}
           className="btn-pastel-primary"
-          style={{ padding: '12px 24px', fontSize: '0.88rem' }}
+          style={{ padding: '9px 18px', fontSize: '10.5px' }}
         >
           <i className="fas fa-folder-plus"></i>
           <span>Add New Category</span>
@@ -190,7 +190,7 @@ export default function CategoryManager() {
       )}
 
       {/* Categories Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '26px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '18px' }}>
         {categories.map((cat) => (
           <div
             key={cat.id}

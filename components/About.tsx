@@ -52,10 +52,10 @@ export default function About({
   subheading = 'Nestled along the Ganges in Bhagalpur, Bihar, our pit-loom weaving lineage spans generations. At A S Handloom (incorporating our flagship retail boutique Linen Galaxy), under the stewardship of MD RAZA ALAM, we preserve this venerable heritage by keeping master artisans and pure natural fibers at the heart of our craft.',
 }: AboutProps = {}) {
   return (
-    <section id="about" className="section-lux" style={{ background: '#FAF8F5', padding: '90px 0' }}>
+    <section id="about" className="section-lux resp-section" style={{ background: '#FAF8F5' }}>
       <div className="container-lux">
         {/* Header with Golden Ratio hierarchy */}
-        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 60px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 44px' }}>
           <span className="golden-eyebrow" style={{ color: '#B38728' }}>
             The Living Heritage of Bhagalpur • Since 2007
           </span>
@@ -68,12 +68,7 @@ export default function About({
         </div>
 
         {/* Workshop Imagery 3D Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '32px',
-          marginBottom: '64px',
-        }}>
+        <div className="resp-grid-2" style={{ marginBottom: '44px' }}>
           <ThreeDTilt intensity={8}>
             <div 
               className="pastel-card" 
@@ -146,8 +141,8 @@ export default function About({
         {/* 4-Step 3D Manufacturing Process Cards */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: '24px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+          gap: '20px',
         }}>
           {heritageSteps.map((item, idx) => (
             <ThreeDTilt key={idx} intensity={8}>

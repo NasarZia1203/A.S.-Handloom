@@ -37,23 +37,20 @@ export default function Hero({ settings = DEFAULT_SITE_SETTINGS }: HeroProps) {
   return (
     <section
       id="home"
+      className="hero-section"
       style={{
-        paddingTop: '115px',
-        paddingBottom: '50px',
         background: '#FAF9F6',
         borderBottom: '1px solid #ECE7E1',
       }}
     >
-      <div className="container-lux" style={{ width: '100%', maxWidth: '1480px', margin: '0 auto', padding: '0 20px' }}>
+      <div className="container-lux">
         
         {/* Main Editorial Hero Grid */}
         <div
+          className="resp-grid-2"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '48px',
             alignItems: 'center',
-            marginBottom: '48px',
+            marginBottom: '40px',
           }}
         >
           {/* Left Editorial Copy */}
@@ -258,10 +255,9 @@ export default function Hero({ settings = DEFAULT_SITE_SETTINGS }: HeroProps) {
 
             {/* Asymmetrical Luxury Abstract Frame */}
             <div
+              className="hero-arch-frame"
               style={{
                 position: 'relative',
-                width: '100%',
-                maxWidth: '430px',
                 aspectRatio: '1 / 1.34',
                 borderRadius: '240px 240px 42px 42px',
                 padding: '9px',
@@ -298,6 +294,7 @@ export default function Hero({ settings = DEFAULT_SITE_SETTINGS }: HeroProps) {
 
                 {/* Floating Luxury Editorial Badge */}
                 <div
+                  className="hero-badge-pill"
                   style={{
                     position: 'absolute',
                     bottom: '22px',
@@ -315,6 +312,7 @@ export default function Hero({ settings = DEFAULT_SITE_SETTINGS }: HeroProps) {
                     border: '1px solid rgba(212, 175, 55, 0.6)',
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
                     whiteSpace: 'nowrap',
+                    maxWidth: '90%',
                     zIndex: 3,
                     display: 'flex',
                     alignItems: 'center',
@@ -413,8 +411,8 @@ export default function Hero({ settings = DEFAULT_SITE_SETTINGS }: HeroProps) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              gap: '16px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 108px), 1fr))',
+              gap: '12px',
             }}
           >
             {categoryHighlights.map((cat, i) => (

@@ -74,12 +74,12 @@ export default function CloudinaryUpload({
           <div
             style={{
               position: 'relative',
-              width: '140px',
-              height: '140px',
-              borderRadius: '16px',
+              width: '105px',
+              height: '105px',
+              borderRadius: '12px',
               overflow: 'hidden',
-              border: '3px solid #f1f5f9',
-              boxShadow: '0 4px 15px -3px rgba(0, 0, 0, 0.1)',
+              border: '2px solid #f1f5f9',
+              boxShadow: '0 4px 12px -3px rgba(0, 0, 0, 0.1)',
             }}
           >
             <Image
@@ -164,8 +164,8 @@ export default function CloudinaryUpload({
           onDragLeave={() => setIsDragging(false)}
           onDrop={() => setIsDragging(false)}
           style={{
-            padding: '36px 28px',
-            borderRadius: '16px',
+            padding: '24px 18px',
+            borderRadius: '12px',
             border: isDragging 
               ? '2px dashed #C5A059'
               : '2px dashed #E2D9CC',
@@ -179,32 +179,32 @@ export default function CloudinaryUpload({
         >
           <div
             style={{
-              width: '60px',
-              height: '60px',
-              borderRadius: '14px',
+              width: '44px',
+              height: '44px',
+              borderRadius: '10px',
               background: 'linear-gradient(135deg, rgba(197, 160, 89, 0.15), rgba(183, 110, 121, 0.15))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              margin: '0 auto 14px',
+              margin: '0 auto 10px',
               border: '1px solid rgba(197, 160, 89, 0.3)',
             }}
           >
             <i
               className="fas fa-cloud-upload-alt"
               style={{
-                fontSize: '26px',
+                fontSize: '19px',
                 color: '#C5A059',
               }}
             ></i>
           </div>
-          <div style={{ fontSize: '15px', fontWeight: 600, color: '#1E293B', marginBottom: '4px' }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 600, color: '#1E293B', marginBottom: '3px' }}>
             Click to upload product image
           </div>
-          <div style={{ fontSize: '13px', color: '#64748B' }}>
+          <div style={{ fontSize: '10px', color: '#64748B' }}>
             or drag & drop via Cloudinary CDN
           </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '10px' }}>
+          <div style={{ fontSize: '8.5px', color: '#94A3B8', marginTop: '7px' }}>
             Supports high-res PNG, JPG, WebP up to 10MB
           </div>
         </div>
