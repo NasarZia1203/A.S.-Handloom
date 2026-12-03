@@ -28,10 +28,8 @@ export default function SaleSection({
 
   const rawProducts = data?.products || []
 
-  // Filter products on sale or with a compare_at_price
-  const saleProducts = rawProducts.filter(
-    (p) => p.is_on_sale || (p.compare_at_price && p.price && p.compare_at_price > p.price)
-  )
+  // Filter strictly by products explicitly checked as Flash Sale / Clearance
+  const saleProducts = rawProducts.filter((p) => Boolean(p.is_on_sale))
 
   const displayedPool = saleProducts
 

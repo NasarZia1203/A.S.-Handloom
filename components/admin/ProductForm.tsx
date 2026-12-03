@@ -405,11 +405,6 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
             const updatePrices = (nextPrice: string, nextMrp: string) => {
               setPrice(nextPrice)
               setCompareAtPrice(nextMrp)
-              const p = parseFloat(nextPrice)
-              const m = parseFloat(nextMrp)
-              if (!Number.isNaN(m) && !Number.isNaN(p) && m > p && p > 0) {
-                setIsOnSale(true)
-              }
             }
 
             return (
@@ -431,7 +426,7 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                         letterSpacing: '0.05em',
                       }}
                     >
-                      AUTO SALE: SAVE {autoSalePercent}% (₹{savingsAmount.toLocaleString('en-IN')} OFF)
+                      SAVE {autoSalePercent}% (₹{savingsAmount.toLocaleString('en-IN')} OFF)
                     </span>
                   ) : (
                     <span style={{ fontSize: '9px', color: '#6B7280' }}>

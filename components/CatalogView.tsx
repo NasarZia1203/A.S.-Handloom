@@ -188,8 +188,8 @@ function CatalogContent() {
       .filter((p) => {
         if (!p.is_active) return false
 
-        // Sale filter
-        if (isSaleOnly && !p.is_on_sale && (!p.compare_at_price || p.compare_at_price <= (p.price || 0))) {
+        // Sale filter (only items explicitly checked for Flash Sale / Clearance)
+        if (isSaleOnly && !p.is_on_sale) {
           return false
         }
 
