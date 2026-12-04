@@ -86,7 +86,7 @@ export default function TrackOrderClient() {
           type="text"
           value={orderIdInput}
           onChange={(e) => setOrderIdInput(e.target.value)}
-          placeholder="Enter Order ID (e.g. order_U7VUIT... or ASH-WA-...)"
+          placeholder="Enter Order ID (e.g. order_... or ASH-WA-...)"
           style={{
             flex: '1 1 260px',
             padding: '11px 14px',
