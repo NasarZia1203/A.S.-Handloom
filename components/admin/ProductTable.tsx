@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import type { Product, ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
+import Select from '@/components/ui/select'
 
 interface ProductResponse {
   products: Product[]
@@ -429,27 +430,20 @@ export default function ProductTable() {
         </div>
 
         {/* Per Page Selector */}
-        <select
-          value={perPage}
-          onChange={(e) => {
-            setPerPage(parseInt(e.target.value))
+        <Select
+          aria-label="Items per page"
+          size="sm"
+          value={String(perPage)}
+          options={[
+            { value: '15', label: '15 items / page' },
+            { value: '30', label: '30 items / page' },
+            { value: '50', label: '50 items / page' },
+          ]}
+          onChange={(next) => {
+            setPerPage(parseInt(next))
             setCurrentPage(1)
           }}
-          style={{
-            padding: '9px 11px',
-            border: '1px solid rgba(197, 160, 89, 0.3)',
-            borderRadius: '9px',
-            fontSize: '10px',
-            cursor: 'pointer',
-            background: '#FFFFFF',
-            color: '#111827',
-            outline: 'none',
-          }}
-        >
-          <option value={15}>15 items / page</option>
-          <option value={30}>30 items / page</option>
-          <option value={50}>50 items / page</option>
-        </select>
+        />
       </div>
 
       {error && (

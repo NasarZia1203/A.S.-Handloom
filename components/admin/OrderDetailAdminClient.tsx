@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { OrderFulfillmentStatus, OrderRecord } from '@/lib/types'
 import { INDIAN_COURIER_PARTNERS, getCourierPartnerInfo } from '@/lib/data/couriers'
+import Select from '@/components/ui/select'
 
 function formatIstFull(iso: string) {
   try {
@@ -258,26 +259,17 @@ export default function OrderDetailAdminClient({ initialOrder }: { initialOrder:
                 <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
                   Delivery Partner *
                 </label>
-                <select
+                <Select
+                  aria-label="Delivery partner"
+                  size="sm"
                   value={deliveryPartner}
-                  onChange={(e) => setDeliveryPartner(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #D1D5DB',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    background: '#FFFFFF',
-                  }}
-                >
-                  {INDIAN_COURIER_PARTNERS.map((partner) => (
-                    <option key={partner.id} value={partner.name}>
-                      {partner.name}
-                    </option>
-                  ))}
-                  <option value="Speed Post / Other">Speed Post / Other</option>
-                </select>
+                  options={[
+                    ...INDIAN_COURIER_PARTNERS.map((partner) => ({ value: partner.name, label: partner.name })),
+                    { value: 'Speed Post / Other', label: 'Speed Post / Other' },
+                  ]}
+                  onChange={setDeliveryPartner}
+                  fullWidth
+                />
               </div>
 
               <div>
@@ -305,25 +297,20 @@ export default function OrderDetailAdminClient({ initialOrder }: { initialOrder:
                 <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
                   Order Status
                 </label>
-                <select
+                <Select
+                  aria-label="Order status"
+                  size="sm"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as OrderFulfillmentStatus)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #D1D5DB',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    background: '#FFFFFF',
-                  }}
-                >
-                  <option value="NEW">NEW</option>
-                  <option value="PROCESSING">PROCESSING (PACKING)</option>
-                  <option value="SHIPPED">SHIPPED</option>
-                  <option value="DELIVERED">DELIVERED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
+                  options={[
+                    { value: 'NEW', label: 'NEW' },
+                    { value: 'PROCESSING', label: 'PROCESSING (PACKING)' },
+                    { value: 'SHIPPED', label: 'SHIPPED' },
+                    { value: 'DELIVERED', label: 'DELIVERED' },
+                    { value: 'CANCELLED', label: 'CANCELLED' },
+                  ]}
+                  onChange={(next) => setStatus(next as OrderFulfillmentStatus)}
+                  fullWidth
+                />
               </div>
 
               <div>
