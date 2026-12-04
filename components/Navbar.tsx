@@ -44,6 +44,17 @@ export default function Navbar() {
       } catch {}
     }
     loadNavMeta()
+
+    const handleAuthSync = () => {
+      fetch('/api/customer/auth', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          setCustomerSignedIn(Boolean(data?.user))
+        })
+        .catch(() => {})
+    }
+    window.addEventListener('ash-customer-auth-changed', handleAuthSync)
+    return () => window.removeEventListener('ash-customer-auth-changed', handleAuthSync)
   }, [])
 
   useEffect(() => {

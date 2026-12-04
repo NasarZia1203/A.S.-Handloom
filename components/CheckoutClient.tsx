@@ -97,6 +97,25 @@ function CheckoutInner() {
   const [couponsExpanded, setCouponsExpanded] = useState(false)
   const [editingAddress, setEditingAddress] = useState(true)
   const [customerSignedIn, setCustomerSignedIn] = useState(false)
+  const [signedInEmail, setSignedInEmail] = useState('')
+
+  // Inline Email OTP Sign-In state for guest checkout
+  const [otpStep, setOtpStep] = useState<'idle' | 'sent'>('idle')
+  const [otpCode, setOtpCode] = useState('')
+  const [otpSending, setOtpSending] = useState(false)
+  const [otpVerifying, setOtpVerifying] = useState(false)
+  const [otpError, setOtpError] = useState<string | null>(null)
+  const [otpInfo, setOtpInfo] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<'online' | 'whatsapp' | null>(null)
+  const [resendCooldown, setResendCooldown] = useState(0)
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const t = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0))
+    }, 1000)
+    return () => clearInterval(t)
+  }, [resendCooldown])
 
   const [couponInput, setCouponInput] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState<{
@@ -228,6 +247,7 @@ function CheckoutInner() {
       .then((data) => {
         if (data?.user) {
           setCustomerSignedIn(true)
+          setSignedInEmail((data.user.email || '').toLowerCase())
           setCustomer((prev) => {
             const merged = {
               ...prev,
@@ -270,7 +290,112 @@ function CheckoutInner() {
     return null
   }
 
-  const handlePayOnline = async () => {
+  const needsOtpVerification =
+    !customerSignedIn ||
+    (Boolean(signedInEmail) && customer.email.trim().toLowerCase() !== signedInEmail)
+
+  const sendCheckoutOtp = async (nextAction: 'online' | 'whatsapp' | null = null) => {
+    setFormError(null)
+    setOtpError(null)
+    setOtpInfo(null)
+
+    if (!customer.name.trim()) {
+      setEditingAddress(true)
+      setFormError('Please enter your Full Name before verifying your account.')
+      return
+    }
+    if (customer.phone.replace(/[^0-9]/g, '').length < 10) {
+      setEditingAddress(true)
+      setFormError('Please enter a valid 10-digit Phone / WhatsApp number.')
+      return
+    }
+    if (!customer.email.trim() || !customer.email.includes('@') || !customer.email.includes('.')) {
+      setEditingAddress(true)
+      setFormError('Please enter a valid Email Address to receive your sign-in OTP.')
+      return
+    }
+
+    if (nextAction) setPendingAction(nextAction)
+    setOtpSending(true)
+    try {
+      const res = await fetch('/api/customer/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send',
+          name: customer.name.trim(),
+          phone: customer.phone.trim(),
+          email: customer.email.trim(),
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setOtpError(data.error || 'Could not send verification OTP.')
+        return
+      }
+      setOtpStep('sent')
+      setOtpCode('')
+      setResendCooldown(30)
+      setOtpInfo(`6-digit OTP sent to ${customer.email.trim()}. Enter it below to sign in & continue.`)
+    } catch {
+      setOtpError('Network error while sending OTP email.')
+    } finally {
+      setOtpSending(false)
+    }
+  }
+
+  const verifyCheckoutOtp = async () => {
+    setOtpError(null)
+    const cleanOtp = otpCode.replace(/[^0-9]/g, '').trim()
+    if (cleanOtp.length !== 6) {
+      setOtpError('Please enter the 6-digit code sent to your email.')
+      return
+    }
+
+    setOtpVerifying(true)
+    try {
+      const res = await fetch('/api/customer/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify',
+          email: customer.email.trim(),
+          name: customer.name.trim(),
+          phone: customer.phone.trim(),
+          otp: cleanOtp,
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.success) {
+        setOtpError(data.error || 'Invalid verification code.')
+        return
+      }
+
+      setCustomerSignedIn(true)
+      setSignedInEmail((data.user?.email || customer.email).trim().toLowerCase())
+      setOtpStep('idle')
+      setOtpCode('')
+      setOtpError(null)
+      setOtpInfo(null)
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('ash-customer-auth-changed'))
+      }
+
+      const actionToRun = pendingAction
+      setPendingAction(null)
+      if (actionToRun === 'online') {
+        await executePayOnline()
+      } else if (actionToRun === 'whatsapp') {
+        await executeWhatsappOrder()
+      }
+    } catch {
+      setOtpError('Unable to verify code. Please try again.')
+    } finally {
+      setOtpVerifying(false)
+    }
+  }
+
+  const executePayOnline = async () => {
     setFormError(null)
     const err = validateCustomerForm()
     if (err) {
@@ -392,7 +517,22 @@ function CheckoutInner() {
     }
   }
 
-  const handleWhatsappOrder = async () => {
+  const handlePayOnline = async () => {
+    setFormError(null)
+    const err = validateCustomerForm()
+    if (err) {
+      setEditingAddress(true)
+      setFormError(err)
+      return
+    }
+    if (needsOtpVerification) {
+      await sendCheckoutOtp('online')
+      return
+    }
+    await executePayOnline()
+  }
+
+  const executeWhatsappOrder = async () => {
     setFormError(null)
     const err = validateCustomerForm()
     if (err) {
@@ -467,6 +607,21 @@ function CheckoutInner() {
         String(payableAmount)
       )}&method=whatsapp`
     )
+  }
+
+  const handleWhatsappOrder = async () => {
+    setFormError(null)
+    const err = validateCustomerForm()
+    if (err) {
+      setEditingAddress(true)
+      setFormError(err)
+      return
+    }
+    if (needsOtpVerification) {
+      await sendCheckoutOtp('whatsapp')
+      return
+    }
+    await executeWhatsappOrder()
   }
 
   const fieldStyle: React.CSSProperties = {
@@ -1046,7 +1201,7 @@ function CheckoutInner() {
             )}
           </div>
 
-          {/* CARD 3: Delivery Address + Static Free Standard Delivery (4 to 6 working days) */}
+          {/* CARD 3: Delivery Address + Account OTP Sign-In + Static Free Standard Delivery */}
           <div
             style={{
               background: '#FFFFFF',
@@ -1055,6 +1210,43 @@ function CheckoutInner() {
               overflow: 'hidden',
             }}
           >
+            {/* Account Verification Status Banner */}
+            <div
+              style={{
+                padding: '10px 14px',
+                background: !needsOtpVerification ? '#ECFDF5' : '#FFFBEB',
+                borderBottom: `1px solid ${!needsOtpVerification ? '#A7F3D0' : '#FDE68A'}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '8px',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                color: !needsOtpVerification ? '#065F46' : '#92400E',
+              }}
+            >
+              {!needsOtpVerification ? (
+                <span>
+                  <i className="fas fa-user-check" style={{ marginRight: '6px' }}></i>
+                  Signed in as <strong>{customer.name || signedInEmail}</strong> ({signedInEmail})
+                </span>
+              ) : (
+                <>
+                  <span>
+                    <i className="fas fa-envelope-open-text" style={{ marginRight: '6px' }}></i>
+                    New or guest customer: Verify your email via OTP at checkout to sign in &amp; order
+                  </span>
+                  <Link
+                    href="/login?redirect=/checkout"
+                    style={{ color: '#92400E', textDecoration: 'underline', fontWeight: 700 }}
+                  >
+                    Password Sign In
+                  </Link>
+                </>
+              )}
+            </div>
+
             {/* Address Summary / Editor */}
             <div style={{ padding: '14px' }}>
               {!editingAddress && isAddressComplete(customer) ? (
@@ -1163,14 +1355,43 @@ function CheckoutInner() {
                     </div>
                     <div style={{ gridColumn: '1 / -1' }}>
                       <label style={labelStyle}>Email Address *</label>
-                      <input
-                        type="email"
-                        required
-                        value={customer.email}
-                        onChange={(e) => updateField('email', e.target.value)}
-                        placeholder="you@example.com"
-                        style={fieldStyle}
-                      />
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <input
+                          type="email"
+                          required
+                          value={customer.email}
+                          onChange={(e) => {
+                            updateField('email', e.target.value)
+                            if (otpStep === 'sent') {
+                              setOtpStep('idle')
+                              setOtpInfo(null)
+                              setOtpError(null)
+                            }
+                          }}
+                          placeholder="you@example.com"
+                          style={{ ...fieldStyle, flex: '1 1 210px' }}
+                        />
+                        {needsOtpVerification && (
+                          <button
+                            type="button"
+                            disabled={otpSending}
+                            onClick={() => sendCheckoutOtp(null)}
+                            style={{
+                              padding: '9px 12px',
+                              borderRadius: '8px',
+                              border: '1px solid #D4AF37',
+                              background: '#FFFBEB',
+                              color: '#92400E',
+                              fontSize: '11.5px',
+                              fontWeight: 700,
+                              cursor: otpSending ? 'wait' : 'pointer',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {otpSending ? 'Sending...' : otpStep === 'sent' ? 'Resend OTP' : 'Verify Email OTP'}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div style={{ gridColumn: '1 / -1' }}>
                       <label style={labelStyle}>House No. / Street / Locality *</label>
@@ -1264,6 +1485,134 @@ function CheckoutInner() {
             </div>
           </div>
 
+          {/* Inline Email OTP Sign-In Verification Box (shown after sending OTP) */}
+          {needsOtpVerification && otpStep === 'sent' && (
+            <div
+              style={{
+                background: '#FFFFFF',
+                borderRadius: '12px',
+                border: '1.5px solid #D4AF37',
+                padding: '15px',
+                boxShadow: '0 8px 24px rgba(179, 135, 40, 0.12)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111827' }}>
+                  <i className="fas fa-shield-alt" style={{ color: '#B38728', marginRight: '7px' }}></i>
+                  Enter Email OTP to Sign In &amp; Place Order
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpStep('idle')
+                    setPendingAction(null)
+                    setOtpError(null)
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#6B7280',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+
+              {otpInfo && (
+                <div style={{ fontSize: '12px', color: '#047857', fontWeight: 600, marginBottom: '10px' }}>
+                  {otpInfo}
+                </div>
+              )}
+
+              {otpError && (
+                <div style={{ fontSize: '12px', color: '#DC2626', fontWeight: 600, marginBottom: '10px' }}>
+                  {otpError}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
+                  placeholder="6-digit OTP"
+                  style={{
+                    ...fieldStyle,
+                    flex: '1 1 160px',
+                    fontSize: '16px',
+                    fontWeight: 800,
+                    letterSpacing: '0.28em',
+                    textAlign: 'center',
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={otpVerifying}
+                  onClick={verifyCheckoutOtp}
+                  style={{
+                    padding: '10px 18px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: '#111827',
+                    color: '#FFFFFF',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: otpVerifying ? 'wait' : 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {otpVerifying
+                    ? 'Verifying...'
+                    : pendingAction
+                    ? 'Verify OTP & Order'
+                    : 'Verify & Sign In'}
+                </button>
+              </div>
+
+              <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px', color: '#6B7280' }}>
+                <span>Code sent via A S Handloom email verification (valid 10 min)</span>
+                <button
+                  type="button"
+                  disabled={otpSending || resendCooldown > 0}
+                  onClick={() => sendCheckoutOtp(pendingAction)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: resendCooldown > 0 ? '#9CA3AF' : '#B38728',
+                    fontWeight: 700,
+                    cursor: resendCooldown > 0 ? 'default' : 'pointer',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend OTP'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Standalone OTP Error banner (e.g. if send fails before opening box) */}
+          {needsOtpVerification && otpStep === 'idle' && otpError && (
+            <div
+              style={{
+                padding: '10px 13px',
+                borderRadius: '10px',
+                background: '#FEF2F2',
+                border: '1px solid #FECACA',
+                color: '#991B1B',
+                fontSize: '12px',
+                fontWeight: 600,
+              }}
+            >
+              <i className="fas fa-exclamation-circle" style={{ marginRight: '6px' }}></i>
+              {otpError}
+            </div>
+          )}
+
           {/* CARD 4: Payment Summary & All Payment Options */}
           <div
             style={{
@@ -1329,28 +1678,32 @@ function CheckoutInner() {
               <button
                 type="button"
                 onClick={handlePayOnline}
-                disabled={processingOnline || processingWhatsapp}
+                disabled={processingOnline || processingWhatsapp || otpSending || otpVerifying}
                 style={{
                   width: '100%',
                   padding: '13px 16px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: processingOnline ? '#4B5563' : '#111827',
+                  background: processingOnline || otpSending ? '#4B5563' : '#111827',
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: 700,
                   letterSpacing: '0.04em',
-                  cursor: processingOnline ? 'wait' : 'pointer',
+                  cursor: processingOnline || otpSending ? 'wait' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
                 }}
               >
-                <i className={`fas ${processingOnline ? 'fa-spinner fa-spin' : 'fa-lock'}`}></i>
+                <i className={`fas ${processingOnline || otpSending ? 'fa-spinner fa-spin' : 'fa-lock'}`}></i>
                 <span>
-                  {processingOnline
+                  {otpSending
+                    ? 'Sending Verification OTP...'
+                    : processingOnline
                     ? 'Opening Payment...'
+                    : needsOtpVerification
+                    ? `Verify Email OTP & Pay • ₹${payableAmount.toLocaleString('en-IN')}`
                     : `Pay Online • ₹${payableAmount.toLocaleString('en-IN')}`}
                 </span>
               </button>
@@ -1359,7 +1712,7 @@ function CheckoutInner() {
             <button
               type="button"
               onClick={handleWhatsappOrder}
-              disabled={processingOnline || processingWhatsapp}
+              disabled={processingOnline || processingWhatsapp || otpSending || otpVerifying}
               style={{
                 width: '100%',
                 padding: '11px 16px',
@@ -1369,7 +1722,7 @@ function CheckoutInner() {
                 color: '#111827',
                 fontSize: '12.5px',
                 fontWeight: 700,
-                cursor: processingWhatsapp ? 'wait' : 'pointer',
+                cursor: processingWhatsapp || otpSending ? 'wait' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1377,7 +1730,13 @@ function CheckoutInner() {
               }}
             >
               <i className="fab fa-whatsapp" style={{ color: '#25D366', fontSize: '15px' }}></i>
-              <span>{processingWhatsapp ? 'Submitting...' : 'Order via WhatsApp'}</span>
+              <span>
+                {processingWhatsapp
+                  ? 'Submitting...'
+                  : needsOtpVerification
+                  ? 'Verify Email OTP & Order on WhatsApp'
+                  : 'Order via WhatsApp'}
+              </span>
             </button>
 
             <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '10px', textAlign: 'center', lineHeight: 1.5 }}>

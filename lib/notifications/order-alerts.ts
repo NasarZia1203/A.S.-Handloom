@@ -72,6 +72,84 @@ function buildTextSummary(payload: OrderAlertPayload): string {
   return lines.join('\n')
 }
 
+function getSmtpSettings() {
+  const smtpHost = process.env.SMTP_HOST
+  const smtpPort = Number(process.env.SMTP_PORT || '587')
+  const smtpUser = process.env.SMTP_USER
+  const smtpPass = process.env.SMTP_PASS
+  const smtpFromEmail = process.env.SMTP_FROM_EMAIL || smtpUser
+  const smtpFromName = process.env.SMTP_FROM_NAME || 'A S Handloom'
+  const ownerAlertEmail = process.env.ORDER_ALERT_EMAIL || smtpFromEmail
+
+  if (!smtpHost || !smtpUser || !smtpPass || !smtpFromEmail) {
+    return null
+  }
+
+  return {
+    smtpFromEmail,
+    smtpFromName,
+    ownerAlertEmail,
+    createTransporter: () =>
+      nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      }),
+  }
+}
+
+export async function sendCustomerOtpEmail(params: {
+  toEmail: string
+  toName?: string
+  otp: string
+}): Promise<{ sent: boolean; error?: string }> {
+  const smtp = getSmtpSettings()
+  if (!smtp) {
+    return { sent: false, error: 'Email service (SMTP) is not configured on this environment.' }
+  }
+
+  try {
+    const transporter = smtp.createTransporter()
+    const recipientName = escapeHtml(params.toName?.trim() || 'Patron')
+    const safeOtp = escapeHtml(params.otp.trim())
+
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1C1917;border:1px solid #ECE7E1;border-radius:10px;overflow:hidden;">
+        <div style="background:#0F0E0D;color:#FFFFFF;padding:18px 22px;">
+          <div style="font-size:11px;letter-spacing:2px;color:#D4AF37;text-transform:uppercase;">A S Handloom • Bhagalpur</div>
+          <h2 style="margin:6px 0 0;font-size:18px;">Verify Your Checkout Email</h2>
+        </div>
+        <div style="padding:22px;line-height:1.6;">
+          <p style="margin:0 0 12px;">Hello ${recipientName},</p>
+          <p style="margin:0 0 16px;">Use the one-time verification code below to sign in and complete your order at A S Handloom:</p>
+          <div style="text-align:center;margin:18px 0;padding:14px;background:#FAF8F5;border:1px dashed #D4AF37;border-radius:8px;">
+            <span style="font-size:28px;font-weight:800;letter-spacing:8px;color:#111827;">${safeOtp}</span>
+          </div>
+          <p style="font-size:12.5px;color:#6E6259;margin:0;">This code expires in <strong>10 minutes</strong>. Do not share it with anyone.</p>
+        </div>
+      </div>`
+
+    await transporter.sendMail({
+      from: `"${smtp.smtpFromName}" <${smtp.smtpFromEmail}>`,
+      to: params.toEmail,
+      subject: `${params.otp} is your A S Handloom verification code`,
+      text: `Hello ${params.toName || 'Patron'},\n\nYour A S Handloom checkout verification OTP is: ${params.otp}\n\nThis code is valid for 10 minutes.`,
+      html,
+    })
+
+    return { sent: true }
+  } catch (err: unknown) {
+    return {
+      sent: false,
+      error: (err as Error)?.message || 'Failed to send verification email via SMTP.',
+    }
+  }
+}
+
 export async function sendOrderNotifications(
   payload: OrderAlertPayload
 ): Promise<NotificationResult> {
@@ -87,25 +165,12 @@ export async function sendOrderNotifications(
   const fullAddress = formatAddress(payload.customer)
 
   // 1. SMTP Email via Nodemailer (Store Owner + Customer Confirmation)
-  const smtpHost = process.env.SMTP_HOST
-  const smtpPort = Number(process.env.SMTP_PORT || '587')
-  const smtpUser = process.env.SMTP_USER
-  const smtpPass = process.env.SMTP_PASS
-  const smtpFromEmail = process.env.SMTP_FROM_EMAIL || smtpUser
-  const smtpFromName = process.env.SMTP_FROM_NAME || 'A S Handloom'
-  const ownerAlertEmail = process.env.ORDER_ALERT_EMAIL || smtpFromEmail
+  const smtp = getSmtpSettings()
 
-  if (smtpHost && smtpUser && smtpPass && smtpFromEmail) {
+  if (smtp) {
     try {
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      })
+      const transporter = smtp.createTransporter()
+      const { smtpFromEmail, smtpFromName, ownerAlertEmail } = smtp
 
       const itemsRowsHtml =
         payload.items && payload.items.length > 0

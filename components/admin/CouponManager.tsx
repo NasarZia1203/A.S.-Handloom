@@ -3,6 +3,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { CouponDiscountType, CouponRecord, ProductCategory } from '@/lib/types'
 import { isScheduleActive } from '@/lib/promotions/pricing'
+import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
+import DateTimePicker from '@/components/ui/datetime-picker'
 
 interface CouponDraft {
   id?: string
@@ -358,16 +361,18 @@ export default function CouponManager() {
 
             <div>
               <label style={labelStyle}>Discount Type</label>
-              <select
-                style={inputStyle}
+              <Select
+                fullWidth
+                aria-label="Discount Type"
                 value={draft.discount_type}
-                onChange={(e) =>
-                  setDraft({ ...draft, discount_type: e.target.value as CouponDiscountType })
+                onChange={(val) =>
+                  setDraft({ ...draft, discount_type: val as CouponDiscountType })
                 }
-              >
-                <option value="PERCENTAGE">Percentage (% OFF)</option>
-                <option value="FIXED_INR">Flat Rupee Discount (₹ OFF)</option>
-              </select>
+                options={[
+                  { value: 'PERCENTAGE', label: 'Percentage (% OFF)' },
+                  { value: 'FIXED_INR', label: 'Flat Rupee Discount (₹ OFF)' },
+                ]}
+              />
             </div>
 
             <div>
@@ -417,32 +422,33 @@ export default function CouponManager() {
 
             <div>
               <label style={labelStyle}>Applies To</label>
-              <select
-                style={inputStyle}
+              <Select
+                fullWidth
+                aria-label="Applies To"
                 value={draft.applies_to}
-                onChange={(e) =>
-                  setDraft({ ...draft, applies_to: e.target.value as 'all' | 'category' })
+                onChange={(val) =>
+                  setDraft({ ...draft, applies_to: val as 'all' | 'category' })
                 }
-              >
-                <option value="all">All Products</option>
-                <option value="category">Specific Category Only</option>
-              </select>
+                options={[
+                  { value: 'all', label: 'All Products' },
+                  { value: 'category', label: 'Specific Category Only' },
+                ]}
+              />
             </div>
 
             {draft.applies_to === 'category' && (
               <div>
                 <label style={labelStyle}>Target Category</label>
-                <select
-                  style={inputStyle}
+                <Select
+                  fullWidth
+                  aria-label="Target Category"
                   value={draft.category_slug}
-                  onChange={(e) => setDraft({ ...draft, category_slug: e.target.value })}
-                >
-                  {categories.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setDraft({ ...draft, category_slug: val })}
+                  options={categories.map((cat) => ({
+                    value: cat.slug,
+                    label: cat.name,
+                  }))}
+                />
               </div>
             )}
 
@@ -462,21 +468,21 @@ export default function CouponManager() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '14px' }}>
             <div>
               <label style={labelStyle}>Starts At (Optional)</label>
-              <input
-                type="datetime-local"
-                style={inputStyle}
+              <DateTimePicker
+                aria-label="Coupon starts at"
                 value={draft.starts_at}
-                onChange={(e) => setDraft({ ...draft, starts_at: e.target.value })}
+                onChange={(val) => setDraft({ ...draft, starts_at: val })}
+                placeholder="Start date & time..."
               />
             </div>
 
             <div>
               <label style={labelStyle}>Expires At (Optional)</label>
-              <input
-                type="datetime-local"
-                style={inputStyle}
+              <DateTimePicker
+                aria-label="Coupon expires at"
                 value={draft.expires_at}
-                onChange={(e) => setDraft({ ...draft, expires_at: e.target.value })}
+                onChange={(val) => setDraft({ ...draft, expires_at: val })}
+                placeholder="Expiry date & time..."
               />
             </div>
 
@@ -493,23 +499,21 @@ export default function CouponManager() {
           </div>
 
           <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={draft.is_active}
-                onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })}
-              />
+            <Checkbox
+              checked={draft.is_active}
+              onToggle={() => setDraft({ ...draft, is_active: !draft.is_active })}
+            >
               Coupon Active
-            </label>
+            </Checkbox>
 
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={draft.show_on_storefront}
-                onChange={(e) => setDraft({ ...draft, show_on_storefront: e.target.checked })}
-              />
+            <Checkbox
+              checked={draft.show_on_storefront}
+              onToggle={() =>
+                setDraft({ ...draft, show_on_storefront: !draft.show_on_storefront })
+              }
+            >
               Show as quick-apply offer chip in Cart &amp; Checkout
-            </label>
+            </Checkbox>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

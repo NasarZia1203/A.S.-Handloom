@@ -10,6 +10,9 @@ import type {
 import { BANNER_THEME_STYLES, PROMOTION_SECTION_SLOTS } from '@/lib/promotions/pricing'
 import { SinglePromoBannerCard } from '@/components/PromoBanner'
 import ImageUploaderWithCropper from '@/components/admin/ImageUploaderWithCropper'
+import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
+import DateTimePicker from '@/components/ui/datetime-picker'
 
 const EMPTY_SITEWIDE: SitewidePromotion = {
   is_active: false,
@@ -406,21 +409,21 @@ export default function PromotionManager() {
 
           <div>
             <label style={labelStyle}>Starts At (Optional Schedule)</label>
-            <input
-              type="datetime-local"
-              style={inputStyle}
+            <DateTimePicker
+              aria-label="Sitewide sale starts at"
               value={sitewide.starts_at || ''}
-              onChange={(e) => setSitewide((prev) => ({ ...prev, starts_at: e.target.value }))}
+              onChange={(val) => setSitewide((prev) => ({ ...prev, starts_at: val }))}
+              placeholder="Start date & time..."
             />
           </div>
 
           <div>
             <label style={labelStyle}>Ends At (Enables Live Countdown)</label>
-            <input
-              type="datetime-local"
-              style={inputStyle}
+            <DateTimePicker
+              aria-label="Sitewide sale ends at"
               value={sitewide.ends_at || ''}
-              onChange={(e) => setSitewide((prev) => ({ ...prev, ends_at: e.target.value }))}
+              onChange={(val) => setSitewide((prev) => ({ ...prev, ends_at: val }))}
+              placeholder="End date & time..."
             />
           </div>
         </div>
@@ -448,16 +451,17 @@ export default function PromotionManager() {
               </label>
             </div>
 
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={Boolean(sitewide.exclude_on_sale_items)}
-                onChange={(e) =>
-                  setSitewide((prev) => ({ ...prev, exclude_on_sale_items: e.target.checked }))
-                }
-              />
+            <Checkbox
+              checked={Boolean(sitewide.exclude_on_sale_items)}
+              onToggle={() =>
+                setSitewide((prev) => ({
+                  ...prev,
+                  exclude_on_sale_items: !prev.exclude_on_sale_items,
+                }))
+              }
+            >
               Do not stack onto items already marked On Sale / Clearance
-            </label>
+            </Checkbox>
           </div>
 
           {sitewide.applies_to === 'categories' && categories.length > 0 && (
@@ -585,19 +589,18 @@ export default function PromotionManager() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <div>
                 <label style={labelStyle}>Target Section Placement *</label>
-                <select
-                  style={inputStyle}
+                <Select
+                  fullWidth
+                  aria-label="Target Section Placement"
                   value={editingBanner.placement_section}
-                  onChange={(e) =>
-                    setEditingBanner({ ...editingBanner, placement_section: e.target.value })
+                  onChange={(val) =>
+                    setEditingBanner({ ...editingBanner, placement_section: val })
                   }
-                >
-                  {PROMOTION_SECTION_SLOTS.map((slot) => (
-                    <option key={slot.value} value={slot.value}>
-                      {slot.label}
-                    </option>
-                  ))}
-                </select>
+                  options={PROMOTION_SECTION_SLOTS.map((slot) => ({
+                    value: slot.value,
+                    label: slot.label,
+                  }))}
+                />
               </div>
 
               <div>
@@ -710,25 +713,25 @@ export default function PromotionManager() {
 
               <div>
                 <label style={labelStyle}>Starts At (Optional)</label>
-                <input
-                  type="datetime-local"
-                  style={inputStyle}
+                <DateTimePicker
+                  aria-label="Banner starts at"
                   value={editingBanner.starts_at || ''}
-                  onChange={(e) =>
-                    setEditingBanner({ ...editingBanner, starts_at: e.target.value })
+                  onChange={(val) =>
+                    setEditingBanner({ ...editingBanner, starts_at: val })
                   }
+                  placeholder="Start date & time..."
                 />
               </div>
 
               <div>
                 <label style={labelStyle}>Ends At (Shows Live Countdown)</label>
-                <input
-                  type="datetime-local"
-                  style={inputStyle}
+                <DateTimePicker
+                  aria-label="Banner ends at"
                   value={editingBanner.ends_at || ''}
-                  onChange={(e) =>
-                    setEditingBanner({ ...editingBanner, ends_at: e.target.value })
+                  onChange={(val) =>
+                    setEditingBanner({ ...editingBanner, ends_at: val })
                   }
+                  placeholder="End date & time..."
                 />
               </div>
             </div>
