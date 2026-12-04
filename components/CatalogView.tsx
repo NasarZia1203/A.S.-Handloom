@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import ProductCard from '@/components/ProductCard'
+import Select from '@/components/ui/select'
 import type { Product, SiteSettings, ProductCategory } from '@/lib/types'
 import { DEFAULT_SITE_SETTINGS } from '@/lib/data/site-settings'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
@@ -523,25 +524,17 @@ function CatalogContent() {
             <span style={{ fontSize: '11.5px', fontWeight: 600, textTransform: 'uppercase', color: '#8A7B6D' }}>
               Sort:
             </span>
-            <select
+            <Select
+              aria-label="Sort products"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '4px',
-                border: '1px solid #D7D0C6',
-                background: '#FFFFFF',
-                fontSize: '12px',
-                color: '#1C1917',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="featured">Featured Order</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="code">Product Code (A-Z)</option>
-            </select>
+              options={[
+                { value: 'featured', label: 'Featured Order' },
+                { value: 'price-asc', label: 'Price: Low to High' },
+                { value: 'price-desc', label: 'Price: High to Low' },
+                { value: 'code', label: 'Product Code (A-Z)' },
+              ]}
+              onChange={(next) => setSortBy(next as typeof sortBy)}
+            />
           </div>
         </div>
       </div>

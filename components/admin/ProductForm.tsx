@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { Product, ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
 import ProductImagesUploader from './ProductImagesUploader'
+import Select from '@/components/ui/select'
 
 interface ProductFormProps {
   initialValues?: Partial<Product>
@@ -317,25 +318,17 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               <i className="fas fa-layer-group" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
               Category *
             </label>
-            <div style={inputContainerStyle('category')}>
-              <select
-                id="category"
-                value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value)
-                  setIsCustomType(false)
-                }}
-                onFocus={() => setFocusedField('category')}
-                onBlur={() => setFocusedField(null)}
-                style={{ ...inputStyle, cursor: 'pointer' }}
-              >
-                {categoriesList.map((cat) => (
-                  <option key={cat.id} value={cat.slug}>
-                    {cat.name} ({cat.slug})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="category"
+              size="sm"
+              value={category}
+              options={categoriesList.map((cat) => ({ value: cat.slug, label: `${cat.name} (${cat.slug})` }))}
+              onChange={(next) => {
+                setCategory(next)
+                setIsCustomType(false)
+              }}
+              fullWidth
+            />
           </div>
 
           <div>
@@ -343,33 +336,27 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
               <i className="fas fa-feather-alt" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
               Weave Sub-Type
             </label>
-            <div style={inputContainerStyle('productType')}>
-              <select
-                id="productType"
-                value={isCustomType ? '__custom__' : productType}
-                onChange={(e) => {
-                  if (e.target.value === '__custom__') {
-                    setIsCustomType(true)
-                  } else {
-                    setIsCustomType(false)
-                    setProductType(e.target.value)
-                  }
-                }}
-                onFocus={() => setFocusedField('productType')}
-                onBlur={() => setFocusedField(null)}
-                style={{ ...inputStyle, cursor: 'pointer' }}
-              >
-                {availableTypes.map((t, idx) => (
-                  <option key={idx} value={t}>
-                    {t}
-                  </option>
-                ))}
-                {productType && !availableTypes.includes(productType) && (
-                  <option value={productType}>{productType}</option>
-                )}
-                <option value="__custom__">+ Enter Custom Type...</option>
-              </select>
-            </div>
+            <Select
+              id="productType"
+              size="sm"
+              value={isCustomType ? '__custom__' : productType}
+              options={[
+                ...availableTypes.map((t) => ({ value: t, label: t })),
+                ...(productType && !availableTypes.includes(productType)
+                  ? [{ value: productType, label: productType }]
+                  : []),
+                { value: '__custom__', label: '+ Enter Custom Type...' },
+              ]}
+              onChange={(next) => {
+                if (next === '__custom__') {
+                  setIsCustomType(true)
+                } else {
+                  setIsCustomType(false)
+                  setProductType(next)
+                }
+              }}
+              fullWidth
+            />
             {isCustomType && (
               <div style={{ marginTop: '8px' }}>
                 <input

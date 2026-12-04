@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import type { SiteSettings, StoreOutlet } from '@/lib/types'
 import { DEFAULT_OUTLETS } from '@/lib/data/site-settings'
 import ImageUploaderWithCropper from './ImageUploaderWithCropper'
+import Switch from '@/components/ui/switch'
 
 export default function StoreSettingsView() {
   const [settings, setSettings] = useState<SiteSettings | null>(null)
@@ -146,115 +147,77 @@ export default function StoreSettingsView() {
         </div>
       )}
 
-      {/* Website-Wide Price Toggle Master Card */}
-      <div
-        className="pastel-card"
+      {/* Website-wide pricing master switch */}
+      <section
+        aria-labelledby="pricing-master-heading"
         style={{
-          padding: '20px',
+          padding: '24px',
           borderRadius: '16px',
-          background: settings.show_prices
-            ? 'linear-gradient(135deg, #FFFFFF 0%, #FFF9E6 100%)'
-            : '#FFFFFF',
-          border: '1.5px solid rgba(212, 175, 55, 0.45)',
-          boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
+          background: '#FFFFFF',
+          border: '1px solid #E5DFD5',
           marginBottom: '22px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ maxWidth: '580px' }}>
             <span
               style={{
-                fontSize: '8.5px',
+                fontSize: '11px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
-                color: '#B38728',
+                color: '#8A6A1F',
                 fontWeight: 700,
                 display: 'block',
-                marginBottom: '4px',
+                marginBottom: '6px',
               }}
             >
               Master Commercial Switch
             </span>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', margin: '0 0 6px' }}>
+            <h3 id="pricing-master-heading" style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', margin: '0 0 6px' }}>
               Website-Wide Product Pricing
             </h3>
-            <p style={{ fontSize: '0.72rem', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>
+            <p style={{ fontSize: '13px', color: '#4B5563', lineHeight: 1.6, margin: 0 }}>
               {settings.show_prices
-                ? 'PRICES ENABLED: Visitors and wholesale clients see retail rates (₹) and wholesale tiers across all pages.'
-                : 'PRICES DISABLED: All catalog prices are hidden across the entire website. Product cards will display "Price on Request / Inquire on WhatsApp". Ideal for quote-only or export trade.'}
+                ? 'Prices are visible. Visitors and wholesale clients see retail rates and wholesale tiers across all pages.'
+                : 'Prices are hidden across the website. Product cards show "Price on Request / Inquire on WhatsApp", which suits quote-only or export trade.'}
             </p>
           </div>
 
-          {/* Toggle Switch */}
-          <div
-            onClick={handleTogglePrices}
-            style={{
-              width: '74px',
-              height: '40px',
-              borderRadius: '20px',
-              background: settings.show_prices
-                ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                : '#D1D5DB',
-              padding: '4px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              transition: 'all 0.3s ease',
-              boxShadow: settings.show_prices ? '0 4px 14px rgba(16, 185, 129, 0.4)' : 'none',
-            }}
-          >
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '50%',
-                background: '#FFFFFF',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                transform: settings.show_prices ? 'translateX(34px)' : 'translateX(0px)',
-                transition: 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
-              }}
-            />
-          </div>
+          <Switch
+            label="Website-wide product pricing"
+            checked={settings.show_prices}
+            onToggle={handleTogglePrices}
+          />
         </div>
 
-        {/* Wholesale Price Sub-toggle */}
-        <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(197, 160, 89, 0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
+        <div
+          style={{
+            marginTop: '20px',
+            paddingTop: '18px',
+            borderTop: '1px solid #ECE7E1',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '16px',
+          }}
+        >
+          <div style={{ maxWidth: '580px' }}>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#111827' }}>
-              Display Wholesale Tiers alongside Retail
+              Display wholesale tiers alongside retail
             </div>
-            <div style={{ fontSize: '12px', color: '#6B7280' }}>
-              Shows minimum order quantity and bulk bolt rates on product cards.
+            <div style={{ fontSize: '12px', color: '#6B7280', lineHeight: 1.5, marginTop: '2px' }}>
+              Shows minimum order quantity and bulk rates on product cards.
             </div>
           </div>
 
-          <div
-            onClick={handleToggleWholesalePrices}
-            style={{
-              width: '56px',
-              height: '30px',
-              borderRadius: '15px',
-              background: settings.show_wholesale_prices ? '#D4AF37' : '#D1D5DB',
-              padding: '3px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            <div
-              style={{
-                width: '24px',
-                height: '24px',
-                borderRadius: '50%',
-                background: '#FFFFFF',
-                transform: settings.show_wholesale_prices ? 'translateX(26px)' : 'translateX(0px)',
-                transition: 'transform 0.3s ease',
-              }}
-            />
-          </div>
+          <Switch
+            label="Display wholesale tiers alongside retail"
+            checked={settings.show_wholesale_prices}
+            onToggle={handleToggleWholesalePrices}
+          />
         </div>
-      </div>
+      </section>
 
       {/* Brand & Store Details Form */}
       <div
