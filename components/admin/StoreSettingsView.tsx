@@ -6,6 +6,7 @@ import type { SiteSettings, StoreOutlet } from '@/lib/types'
 import { DEFAULT_OUTLETS } from '@/lib/data/site-settings'
 import ImageUploaderWithCropper from './ImageUploaderWithCropper'
 import Switch from '@/components/ui/switch'
+import Checkbox from '@/components/ui/checkbox'
 
 export default function StoreSettingsView() {
   const [settings, setSettings] = useState<SiteSettings | null>(null)
@@ -433,14 +434,12 @@ export default function StoreSettingsView() {
                           {idx === 0 ? 'Outlet 1 (Main Office)' : 'Outlet 2 (Boutique)'}
                         </span>
 
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: '#374151' }}>
-                          <input
-                            type="checkbox"
-                            checked={outlet.is_active !== false}
-                            onChange={(e) => updateOutletField(idx, 'is_active', e.target.checked)}
-                          />
+                        <Checkbox
+                          checked={outlet.is_active !== false}
+                          onToggle={() => updateOutletField(idx, 'is_active', outlet.is_active === false)}
+                        >
                           Active
-                        </label>
+                        </Checkbox>
                       </div>
 
                       {/* Outlet Name */}
