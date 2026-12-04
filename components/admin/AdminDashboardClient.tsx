@@ -7,6 +7,7 @@ import OrdersTable from '@/components/admin/OrdersTable'
 import CategoryManager from '@/components/admin/CategoryManager'
 import SectionBuilder from '@/components/admin/SectionBuilder'
 import StoreSettingsView from '@/components/admin/StoreSettingsView'
+import CouponManager from '@/components/admin/CouponManager'
 import ThreeDTilt from '@/components/ThreeDTilt'
 
 interface AdminDashboardClientProps {
@@ -21,7 +22,7 @@ interface AdminDashboardClientProps {
 }
 
 export default function AdminDashboardClient({ initialCounts }: AdminDashboardClientProps) {
-  const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'categories' | 'sections' | 'settings'>('inventory')
+  const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'coupons' | 'categories' | 'sections' | 'settings'>('inventory')
 
   const stats = [
     {
@@ -238,6 +239,7 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
         {[
           { id: 'inventory', label: 'Catalog & Products', icon: 'fas fa-boxes' },
           { id: 'orders', label: 'Customer Orders', icon: 'fas fa-receipt' },
+          { id: 'coupons', label: 'Coupon Maker', icon: 'fas fa-ticket-alt' },
           { id: 'categories', label: 'Categories & Weave Types', icon: 'fas fa-layer-group' },
           { id: 'sections', label: 'Homepage Section Builder', icon: 'fas fa-puzzle-piece' },
           { id: 'settings', label: 'Global Prices & Store Settings', icon: 'fas fa-cog' },
@@ -277,6 +279,7 @@ export default function AdminDashboardClient({ initialCounts }: AdminDashboardCl
       {activeTab === 'inventory' && <ProductTable />}
       {activeTab === 'orders' && <OrdersTable />}
       {activeTab === 'categories' && <CategoryManager />}
+      {activeTab === 'coupons' && <CouponManager />}
       {activeTab === 'sections' && <SectionBuilder />}
       {activeTab === 'settings' && <StoreSettingsView />}
     </div>

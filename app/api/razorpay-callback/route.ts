@@ -3,6 +3,7 @@ import crypto from 'crypto'
 import Razorpay from 'razorpay'
 import { sendOrderNotifications } from '@/lib/notifications/order-alerts'
 import { upsertOrderRecord } from '@/lib/data/orders-store'
+import { recordCouponRedemption } from '@/lib/data/coupons'
 
 export const dynamic = 'force-dynamic'
 
@@ -124,7 +125,18 @@ export async function POST(request: Request) {
       ...(notes.shipping_state ? { shipping_state: notes.shipping_state } : {}),
       ...(notes.shipping_pincode ? { shipping_pincode: notes.shipping_pincode } : {}),
       ...(notes.order_notes ? { order_notes: notes.order_notes } : {}),
+      ...(notes.coupon_code
+        ? { coupon_code: notes.coupon_code, discount_in_inr: Number(notes.discount_in_inr || 0) }
+        : {}),
     })
+
+    if (notes.coupon_code) {
+      await recordCouponRedemption({
+        orderId: razorpayOrderId,
+        code: notes.coupon_code,
+        discountInInr: Number(notes.discount_in_inr || 0),
+      })
+    }
 
     await sendOrderNotifications({
       orderId: razorpayOrderId,

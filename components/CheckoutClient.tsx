@@ -6,6 +6,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useCart } from '@/components/CartContext'
 import type { OrderCustomerInfo } from '@/lib/notifications/order-alerts'
+import useSWR from 'swr'
+import CouponField from '@/components/CouponField'
+import { requestJson } from '@/lib/coupons'
+import type { CouponQuote } from '@/lib/types'
 
 const CUSTOMER_STORAGE_KEY = 'ash_checkout_customer_v1'
 
@@ -78,6 +82,26 @@ function CheckoutInner() {
   const [formError, setFormError] = useState<string | null>(null)
   const [processingOnline, setProcessingOnline] = useState(false)
   const [processingWhatsapp, setProcessingWhatsapp] = useState(false)
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null)
+  const [couponError, setCouponError] = useState<string | null>(null)
+  const [couponBusy, setCouponBusy] = useState(false)
+
+  const cartItems = items.map((item) => ({ id: item.id, price: item.price, quantity: item.quantity }))
+  const cartKey = JSON.stringify(cartItems)
+  const { data: appliedQuote } = useSWR<CouponQuote>(
+    appliedCouponCode ? `checkout-coupon:${appliedCouponCode}:${cartKey}` : null,
+    () =>
+      requestJson<CouponQuote>('/api/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code: appliedCouponCode, items: cartItems }),
+      })
+  )
+  const couponDiscount = appliedQuote?.valid ? appliedQuote.discount : 0
+  const payableTotal = Math.max(0, subtotal - couponDiscount)
+  const couponIssue = appliedCouponCode && appliedQuote && !appliedQuote.valid ? appliedQuote.message : couponError
+  const couponBlockMessage = appliedCouponCode && !appliedQuote?.valid
+    ? couponIssue ?? 'Checking your coupon. Please try again in a moment.'
+    : null
 
   useEffect(() => {
     const gatewayError = searchParams.get('payment_error')
@@ -138,14 +162,40 @@ function CheckoutInner() {
     return null
   }
 
+  const handleApplyCoupon = async (code: string) => {
+    setCouponBusy(true)
+    setCouponError(null)
+    try {
+      const quote = await requestJson<CouponQuote>('/api/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code, items: cartItems }),
+      })
+      if (quote.valid) setAppliedCouponCode(quote.code)
+      else setCouponError(quote.message)
+    } catch (err) {
+      setCouponError(err instanceof Error ? err.message : 'Could not apply this coupon.')
+    } finally {
+      setCouponBusy(false)
+    }
+  }
+
+  const handleRemoveCoupon = () => {
+    setAppliedCouponCode(null)
+    setCouponError(null)
+  }
+
   const handlePayOnline = async () => {
     setFormError(null)
+    if (couponBlockMessage) {
+      setFormError(couponBlockMessage)
+      return
+    }
     const err = validateCustomerForm()
     if (err) {
       setFormError(err)
       return
     }
-    const amountPaise = Math.round(subtotal * 100)
+    const amountPaise = Math.round(payableTotal * 100)
     if (!Number.isFinite(amountPaise) || amountPaise < 100) {
       setFormError('Minimum online order amount is ₹1.00.')
       return
@@ -183,6 +233,7 @@ function CheckoutInner() {
         body: JSON.stringify({
           amount: amountPaise,
           currency: 'INR',
+          couponCode: appliedCouponCode ?? '',
           receipt: `ash_${Date.now()}`.slice(0, 40),
           items: items.map((i) => ({
             id: i.id,
@@ -217,7 +268,7 @@ function CheckoutInner() {
       saveLastOrder({
         orderId: orderData.order_id,
         paymentMethod: 'ONLINE_RAZORPAY',
-        amountInInr: subtotal,
+        amountInInr: payableTotal,
         items,
         customer,
         createdAt: new Date().toISOString(),
@@ -259,6 +310,10 @@ function CheckoutInner() {
 
   const handleWhatsappOrder = async () => {
     setFormError(null)
+    if (couponBlockMessage) {
+      setFormError(couponBlockMessage)
+      return
+    }
     const err = validateCustomerForm()
     if (err) {
       setFormError(err)
@@ -284,7 +339,7 @@ function CheckoutInner() {
         body: JSON.stringify({
           orderId: waOrderId,
           paymentMethod: 'WHATSAPP_ORDER',
-          amountInInr: subtotal,
+          amountInInr: payableTotal,
           items: items.map((i) => ({
             code: i.code,
             title: i.title,
@@ -301,7 +356,7 @@ function CheckoutInner() {
     saveLastOrder({
       orderId: waOrderId,
       paymentMethod: 'WHATSAPP_ORDER',
-      amountInInr: subtotal,
+      amountInInr: payableTotal,
       items,
       customer,
       createdAt: new Date().toISOString(),
@@ -316,7 +371,7 @@ function CheckoutInner() {
 
     const msg = `Hello A S Handloom! New Order via Website:\nRef: ${waOrderId}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nEmail: ${customer.email}\nAddress: ${fullAddress}${
       customer.notes ? `\nNotes: ${customer.notes}` : ''
-    }\n\nItems:\n${itemLines}\n\nTotal Payable: ₹${subtotal.toLocaleString('en-IN')}`
+    }\n\nItems:\n${itemLines}\n\n${appliedCouponCode ? `Coupon: ${appliedCouponCode} (-₹${couponDiscount.toLocaleString('en-IN')})\n` : ''}Total Payable: ₹${payableTotal.toLocaleString('en-IN')}`
 
     window.open(`https://wa.me/919798141494?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer')
     router.push(
@@ -736,12 +791,27 @@ function CheckoutInner() {
             ))}
           </div>
 
+                    <CouponField
+            appliedCode={appliedCouponCode}
+            discount={couponDiscount}
+            error={couponIssue}
+            busy={couponBusy}
+            onApply={handleApplyCoupon}
+            onRemove={handleRemoveCoupon}
+          />
+
           {/* Totals */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px', fontSize: '13.5px' }}>
             {totalSavings > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: '#047857', fontWeight: 600 }}>
                 <span>Discount Savings</span>
                 <span>- ₹{totalSavings.toLocaleString('en-IN')}</span>
+              </div>
+            )}
+            {appliedCouponCode && couponDiscount > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#047857', fontWeight: 600 }}>
+                <span>Coupon {appliedCouponCode}</span>
+                <span>- ₹{couponDiscount.toLocaleString('en-IN')}</span>
               </div>
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6E6259' }}>
@@ -760,7 +830,7 @@ function CheckoutInner() {
               }}
             >
               <span>Total Payable</span>
-              <span>₹{subtotal.toLocaleString('en-IN')}</span>
+              <span>₹{payableTotal.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -830,7 +900,7 @@ function CheckoutInner() {
               <span>
                 {processingOnline
                   ? 'Redirecting to Payment...'
-                  : `Pay Online Now • ₹${subtotal.toLocaleString('en-IN')}`}
+                  : `Pay Online Now • ₹${payableTotal.toLocaleString('en-IN')}`}
               </span>
             </button>
 

@@ -1,9 +1,41 @@
 import { NextResponse } from 'next/server'
 import Razorpay from 'razorpay'
 import { upsertOrderRecord } from '@/lib/data/orders-store'
-import type { OrderItemRecord } from '@/lib/types'
+import { describeCouponError, quoteCoupon } from '@/lib/data/coupons'
+import type { CouponQuote, OrderItemRecord } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
+
+const COUPON_NOTE_LIMIT = 13
+
+type CouponApplication =
+  | { ok: true; quote: CouponQuote; payableInr: number }
+  | { ok: false; status: number; error: string }
+
+async function applyCouponToCart(code: string, items: OrderItemRecord[]): Promise<CouponApplication> {
+  const cartItems = items.map((item) => ({
+    id: item.id ? String(item.id) : undefined,
+    price: Number(item.price),
+    quantity: Number(item.quantity),
+  }))
+  const subtotalInr = cartItems.reduce(
+    (sum, item) =>
+      sum + (Number.isFinite(item.price) && Number.isFinite(item.quantity) ? item.price * item.quantity : 0),
+    0
+  )
+  if (subtotalInr <= 0) return { ok: false, status: 400, error: 'Your bag is empty.' }
+
+  try {
+    const quote = await quoteCoupon(code, cartItems)
+    if (!quote.valid) return { ok: false, status: 400, error: quote.message }
+    return { ok: true, quote, payableInr: subtotalInr - quote.discount }
+  } catch (err) {
+    const { status } = describeCouponError(err)
+    return status === 503
+      ? { ok: false, status: 503, error: 'Coupons are unavailable right now. Please try again later.' }
+      : { ok: false, status: 500, error: 'Could not apply this coupon. Please try again.' }
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -30,7 +62,26 @@ export async function POST(request: Request) {
       )
     }
 
-    const amount = Math.round(rawAmount)
+    const itemsList = Array.isArray(body.items) ? (body.items as OrderItemRecord[]) : []
+    const couponCode = typeof body.couponCode === 'string' ? body.couponCode.trim() : ''
+
+    let amount = Math.round(rawAmount)
+    let couponQuote: CouponQuote | null = null
+    if (couponCode) {
+      const application = await applyCouponToCart(couponCode, itemsList)
+      if (!application.ok) {
+        return NextResponse.json({ error: application.error }, { status: application.status })
+      }
+      couponQuote = application.quote
+      amount = Math.round(application.payableInr * 100)
+      if (amount < 100) {
+        return NextResponse.json(
+          { error: 'Amount after discount must be at least ₹1.00.' },
+          { status: 400 }
+        )
+      }
+    }
+
     const currency =
       typeof body.currency === 'string' && body.currency.trim()
         ? body.currency.trim().toUpperCase()
@@ -50,6 +101,14 @@ export async function POST(request: Request) {
       }
     }
 
+    if (couponQuote) {
+      sanitizedNotes = {
+        ...Object.fromEntries(Object.entries(sanitizedNotes ?? {}).slice(0, COUPON_NOTE_LIMIT)),
+        coupon_code: couponQuote.code,
+        discount_in_inr: String(couponQuote.discount),
+      }
+    }
+
     const razorpay = new Razorpay({
       key_id: keyId,
       key_secret: keySecret,
@@ -64,7 +123,6 @@ export async function POST(request: Request) {
     })
 
     const n = sanitizedNotes || {}
-    const itemsList = Array.isArray(body.items) ? (body.items as OrderItemRecord[]) : []
     await upsertOrderRecord({
       id: order.id,
       order_id: order.id,
@@ -88,6 +146,8 @@ export async function POST(request: Request) {
       shipping_state: n.shipping_state || '',
       shipping_pincode: n.shipping_pincode || '',
       order_notes: n.order_notes || undefined,
+      coupon_code: couponQuote?.code,
+      discount_in_inr: couponQuote?.discount ?? 0,
     })
 
     return NextResponse.json(

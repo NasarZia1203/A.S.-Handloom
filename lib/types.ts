@@ -187,6 +187,51 @@ export interface OrderRecord {
   delivery_partner?: string;
   awb_number?: string;
   shipped_at?: string;
+  coupon_code?: string;
+  discount_in_inr?: number;
   created_at: string;
   updated_at: string;
+}
+
+export type CouponDiscountType = 'percentage' | 'flat';
+export type CouponScope = 'all' | 'category';
+export type CouponStatus = 'active' | 'scheduled' | 'expired' | 'paused' | 'exhausted';
+
+export interface Coupon {
+  id: string;
+  code: string;
+  title: string;
+  discount_type: CouponDiscountType;
+  discount_value: number;
+  max_discount_cap: number | null;
+  min_order_subtotal: number;
+  applies_to: CouponScope;
+  category_slug: string | null;
+  usage_limit: number | null;
+  times_redeemed: number;
+  starts_at: string | null;
+  expires_at: string | null;
+  customer_description: string;
+  is_active: boolean;
+  show_as_chip: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CouponInput = Omit<Coupon, 'id' | 'times_redeemed' | 'created_at' | 'updated_at'>;
+
+export interface CouponQuote {
+  valid: boolean;
+  code: string;
+  discount: number;
+  label: string;
+  message: string;
+}
+
+export interface CouponOffer {
+  code: string;
+  title: string;
+  label: string;
+  customer_description: string;
+  min_order_subtotal: number;
 }

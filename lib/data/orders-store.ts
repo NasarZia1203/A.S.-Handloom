@@ -34,6 +34,8 @@ function mapRowToOrder(row: Record<string, any>): OrderRecord {
     delivery_partner: row.delivery_partner ? String(row.delivery_partner) : undefined,
     awb_number: row.awb_number ? String(row.awb_number) : undefined,
     shipped_at: row.shipped_at ? String(row.shipped_at) : undefined,
+    coupon_code: row.coupon_code ? String(row.coupon_code) : undefined,
+    discount_in_inr: Number(row.discount_in_inr || 0),
     created_at: String(row.created_at || new Date().toISOString()),
     updated_at: String(row.updated_at || row.created_at || new Date().toISOString()),
   }
@@ -73,6 +75,8 @@ export async function upsertOrderRecord(
     delivery_partner: input.delivery_partner ?? existingLocal?.delivery_partner,
     awb_number: input.awb_number ?? existingLocal?.awb_number,
     shipped_at: input.shipped_at ?? existingLocal?.shipped_at,
+    coupon_code: input.coupon_code ?? existingLocal?.coupon_code,
+    discount_in_inr: input.discount_in_inr ?? existingLocal?.discount_in_inr ?? 0,
     created_at: input.created_at || existingLocal?.created_at || now,
     updated_at: now,
   }
