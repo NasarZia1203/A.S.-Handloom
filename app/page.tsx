@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import WholesaleRetailBanner from '@/components/WholesaleRetailBanner'
@@ -13,134 +14,153 @@ import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 import WhatsAppFloat from '@/components/WhatsAppFloat'
 import SectionAnimator from '@/components/SectionAnimator'
-import { getSiteSettings } from '@/lib/data/store-manager'
+import PromoBanner from '@/components/PromoBanner'
+import { getSiteSettingsAsync } from '@/lib/data/promotions-store'
 
 export const dynamic = 'force-dynamic'
 
-export default function HomePage() {
-  const settings = getSiteSettings()
+export default async function HomePage() {
+  const settings = await getSiteSettingsAsync()
   const sections = (settings.homepage_sections || []).slice().sort((a, b) => a.sort_order - b.sort_order)
+  const initialBanners = settings.promotion_banners || []
+  const heroEnabled = sections.some((s) => s.id === 'hero' && s.is_enabled)
 
   return (
     <>
       <Navbar />
       <SectionAnimator />
+      {!heroEnabled && <PromoBanner slot="top-strip" initialBanners={initialBanners} />}
 
       {sections.map((section) => {
         if (!section.is_enabled) return null
 
+        let sectionNode: React.ReactNode = null
         switch (section.id) {
           case 'hero':
-            return <Hero key={section.id} settings={settings} />
+            sectionNode = (
+              <>
+                <Hero settings={settings} />
+                <PromoBanner slot="top-strip" initialBanners={initialBanners} />
+              </>
+            )
+            break
 
           case 'wholesale-retail':
-            return (
+            sectionNode = (
               <WholesaleRetailBanner
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
               />
             )
+            break
 
           case 'ndd':
-            return (
+            sectionNode = (
               <NDDSection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'sale':
-            return (
+            sectionNode = (
               <SaleSection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'sarees':
-            return (
+            sectionNode = (
               <SareeCollection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'fabrics':
-            return (
+            sectionNode = (
               <FabricCollection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'chadar-gamcha':
-            return (
+            sectionNode = (
               <HeritageWeavesSection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'suit-salwar':
-            return (
+            sectionNode = (
               <SuitSalwarSection
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 showPrices={settings.show_prices}
                 showWholesalePrices={settings.show_wholesale_prices}
               />
             )
+            break
 
           case 'outlets':
           case 'shops':
-            return (
+            sectionNode = (
               <OurShops
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 outlets={settings.outlets}
               />
             )
+            break
 
           case 'about':
-            return (
+            sectionNode = (
               <About
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
               />
             )
+            break
 
           case 'contact':
-            return (
+            sectionNode = (
               <Contact
-                key={section.id}
                 heading={section.heading}
                 subheading={section.subheading}
                 settings={settings}
               />
             )
+            break
 
           default:
             return null
         }
+
+        return (
+          <Fragment key={section.id}>
+            <PromoBanner slot={`before:${section.id}`} initialBanners={initialBanners} />
+            {sectionNode}
+            <PromoBanner slot={`after:${section.id}`} initialBanners={initialBanners} />
+          </Fragment>
+        )
       })}
 
       <Footer />

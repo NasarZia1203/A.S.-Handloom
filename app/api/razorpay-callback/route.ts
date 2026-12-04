@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import crypto from 'crypto'
 import Razorpay from 'razorpay'
 import { sendOrderNotifications } from '@/lib/notifications/order-alerts'
-import { upsertOrderRecord } from '@/lib/data/orders-store'
+import { getOrderByIdOrOrderId, upsertOrderRecord } from '@/lib/data/orders-store'
+import { incrementCouponUsageAsync } from '@/lib/data/promotions-store'
 
 export const dynamic = 'force-dynamic'
 
@@ -106,6 +107,10 @@ export async function POST(request: Request) {
       // Continue redirect cleanly even if order lookup fails transiently
     }
 
+    const existingOrder = await getOrderByIdOrOrderId(razorpayOrderId).catch(() => null)
+    const wasAlreadyPaid = existingOrder?.payment_status === 'PAID'
+    const appliedCouponCode = notes.coupon_code || existingOrder?.coupon_code
+
     await upsertOrderRecord({
       id: razorpayOrderId,
       order_id: razorpayOrderId,
@@ -124,7 +129,18 @@ export async function POST(request: Request) {
       ...(notes.shipping_state ? { shipping_state: notes.shipping_state } : {}),
       ...(notes.shipping_pincode ? { shipping_pincode: notes.shipping_pincode } : {}),
       ...(notes.order_notes ? { order_notes: notes.order_notes } : {}),
+      ...(appliedCouponCode ? { coupon_code: appliedCouponCode } : {}),
+      ...(notes.coupon_discount_in_inr
+        ? { coupon_discount_in_inr: Number(notes.coupon_discount_in_inr) }
+        : {}),
+      ...(notes.sitewide_discount_in_inr
+        ? { sitewide_discount_in_inr: Number(notes.sitewide_discount_in_inr) }
+        : {}),
     })
+
+    if (appliedCouponCode && !wasAlreadyPaid) {
+      await incrementCouponUsageAsync(appliedCouponCode).catch(() => {})
+    }
 
     await sendOrderNotifications({
       orderId: razorpayOrderId,

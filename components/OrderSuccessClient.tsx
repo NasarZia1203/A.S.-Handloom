@@ -95,7 +95,7 @@ function OrderSuccessInner() {
           }}
         >
           <i className="fas fa-shipping-fast" style={{ marginRight: '8px' }}></i>
-          Your order will be shipped within <strong>2–3 working days</strong>. Tracking details will be sent to your WhatsApp &amp; email.
+          <strong>FREE Standard Delivery in 4 to 6 working days</strong> across India. Tracking details will be sent to your WhatsApp &amp; email.
         </div>
 
         {/* Receipt Summary */}

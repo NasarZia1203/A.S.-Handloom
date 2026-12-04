@@ -99,65 +99,100 @@ export default function OurShops({
                   e.currentTarget.style.borderColor = '#E8E2D9'
                 }}
               >
-                {/* Outlet Photo Frame */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    height: '280px',
-                    background: isLinenGalaxy ? '#0F0E0D' : '#F6F3EE',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <Image
-                    src={outlet.image_url || '/assets/images/as-handloom-logo-white-bg.png'}
-                    alt={outlet.name}
-                    fill
-                    unoptimized={Boolean(outlet.image_url && outlet.image_url.startsWith('data:'))}
-                    sizes="(max-width: 768px) 100vw, 700px"
-                    style={{
-                      objectFit: isLinenGalaxy ? 'cover' : 'contain',
-                      padding: isLinenGalaxy ? 0 : '24px',
-                    }}
-                  />
-
-                  {/* Gradient Overlay for Text Readability */}
+                {/* Outlet Visual Header */}
+                {isLinenGalaxy ? (
                   <div
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: isLinenGalaxy
-                        ? 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 60%)'
-                        : 'none',
-                    }}
-                  />
-
-                  {/* Outlet Badge */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '18px',
-                      left: '18px',
-                      background: 'rgba(28, 25, 23, 0.9)',
-                      backdropFilter: 'blur(8px)',
-                      color: '#FAF8F5',
-                      padding: '6px 14px',
-                      borderRadius: '50px',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                      border: '1px solid rgba(212, 175, 55, 0.55)',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
+                      position: 'relative',
+                      width: '100%',
+                      height: '280px',
+                      background: '#0F0E0D',
+                      overflow: 'hidden',
                     }}
                   >
-                    <i className="fas fa-map-pin" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
-                    <span>{outlet.badge || (idx === 0 ? 'Main Office & Depot' : 'Retail Boutique')}</span>
+                    <Image
+                      src={outlet.image_url || '/assets/images/linen-galaxy-boutique.png'}
+                      alt={outlet.name}
+                      fill
+                      unoptimized={Boolean(outlet.image_url && outlet.image_url.startsWith('data:'))}
+                      sizes="(max-width: 768px) 100vw, 700px"
+                      style={{ objectFit: 'cover' }}
+                    />
+
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 60%)',
+                      }}
+                    />
+
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '18px',
+                        left: '18px',
+                        background: 'rgba(28, 25, 23, 0.9)',
+                        backdropFilter: 'blur(8px)',
+                        color: '#FAF8F5',
+                        padding: '6px 14px',
+                        borderRadius: '50px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        border: '1px solid rgba(212, 175, 55, 0.55)',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <i className="fas fa-map-pin" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
+                      <span>{outlet.badge || 'Retail Boutique'}</span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div style={{ padding: '22px 28px 6px', background: '#FFFFFF' }}>
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: 'rgba(28, 25, 23, 0.9)',
+                        color: '#FAF8F5',
+                        padding: '6px 14px',
+                        borderRadius: '50px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        border: '1px solid rgba(212, 175, 55, 0.55)',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.14)',
+                        marginBottom: '14px',
+                      }}
+                    >
+                      <i className="fas fa-map-pin" style={{ color: '#D4AF37', fontSize: '10px' }}></i>
+                      <span>{outlet.badge || 'Main Office & Depot'}</span>
+                    </div>
+
+                    <Image
+                      src={outlet.image_url || '/assets/images/as-handloom-logo.png'}
+                      alt={outlet.name}
+                      width={260}
+                      height={260}
+                      unoptimized={Boolean(outlet.image_url && outlet.image_url.startsWith('data:'))}
+                      style={{
+                        width: 'auto',
+                        height: '220px',
+                        maxWidth: '100%',
+                        objectFit: 'contain',
+                        display: 'block',
+                        margin: '0 auto',
+                      }}
+                    />
+                  </div>
+                )}
 
                 {/* Outlet Content Body */}
                 <div

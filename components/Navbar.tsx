@@ -6,9 +6,13 @@ import Link from 'next/link'
 import type { ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
 import { useCart } from '@/components/CartContext'
+import { useCountdownLabel, usePromotions } from '@/components/PromotionsContext'
 
 export default function Navbar() {
   const { totalCount, setCartOpen } = useCart()
+  const { sitewidePromotion, featuredCoupons } = usePromotions()
+  const sitewideCountdown = useCountdownLabel(sitewidePromotion?.ends_at)
+  const [copiedBannerCoupon, setCopiedBannerCoupon] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [shopMegaOpen, setShopMegaOpen] = useState(false)
@@ -133,31 +137,94 @@ export default function Navbar() {
         boxShadow: scrolled ? '0 2px 12px rgba(0, 0, 0, 0.05)' : 'none',
       }}
     >
-      {/* Top Announcement Bar (Linen World Style) */}
+      {/* Top Announcement Bar (Dynamic Sitewide Sale or Default) */}
       <div
         className="navbar-announcement"
         style={{
-          background: '#FAF8F5',
-          borderBottom: '1px solid #ECE7E1',
+          background: sitewidePromotion ? '#991B1B' : '#FAF8F5',
+          borderBottom: sitewidePromotion ? '1px solid #7F1D1D' : '1px solid #ECE7E1',
           padding: '7px 16px',
           textAlign: 'center',
           fontSize: '11px',
           fontWeight: 600,
-          letterSpacing: '0.14em',
+          letterSpacing: '0.12em',
           textTransform: 'uppercase',
-          color: '#6E6259',
+          color: sitewidePromotion ? '#FFFFFF' : '#6E6259',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '12px',
+          gap: '10px',
           flexWrap: 'wrap',
         }}
       >
-        <span>HANDWOVEN</span>
-        <span style={{ opacity: 0.35 }}>•</span>
-        <span>PREMIUM QUALITY</span>
-        <span style={{ opacity: 0.35 }}>•</span>
-        <span>BEST PRICE</span>
+        {sitewidePromotion ? (
+          <>
+            <span style={{ fontWeight: 700 }}>
+              {sitewidePromotion.announcement_text?.trim() ||
+                `${sitewidePromotion.title} — ${sitewidePromotion.discount_percent}% OFF`}
+            </span>
+            {sitewideCountdown && (
+              <span
+                style={{
+                  background: 'rgba(255,255,255,0.18)',
+                  padding: '2px 8px',
+                  borderRadius: '999px',
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  letterSpacing: '0.05em',
+                }}
+              >
+                ENDS IN {sitewideCountdown}
+              </span>
+            )}
+            {featuredCoupons[0] && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(featuredCoupons[0].code)
+                    setCopiedBannerCoupon(true)
+                    setTimeout(() => setCopiedBannerCoupon(false), 1800)
+                  } catch {}
+                }}
+                style={{
+                  background: '#FFFFFF',
+                  color: '#991B1B',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '2px 9px',
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  letterSpacing: '0.06em',
+                  cursor: 'pointer',
+                }}
+              >
+                {copiedBannerCoupon
+                  ? `COPIED ${featuredCoupons[0].code}!`
+                  : `CODE: ${featuredCoupons[0].code}`}
+              </button>
+            )}
+            <Link
+              href="/products"
+              style={{
+                color: '#FDE68A',
+                textDecoration: 'underline',
+                fontWeight: 700,
+                fontSize: '10px',
+              }}
+            >
+              SHOP NOW
+            </Link>
+          </>
+        ) : (
+          <>
+            <span>HANDWOVEN</span>
+            <span style={{ opacity: 0.35 }}>•</span>
+            <span>FREE DELIVERY IN 4–6 WORKING DAYS</span>
+            <span style={{ opacity: 0.35 }}>•</span>
+            <span>BEST PRICE</span>
+          </>
+        )}
       </div>
 
       {/* Main Luxury Header Bar */}

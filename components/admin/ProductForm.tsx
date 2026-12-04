@@ -4,6 +4,11 @@ import { useState, useEffect, useMemo, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Product, ProductCategory } from '@/lib/types'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
+import {
+  RAZORPAY_STANDARD_FEE_PERCENT_WITH_GST,
+  RAZORPAY_TOP_FEE_PERCENT_WITH_GST,
+  calculatePriceWithRazorpayFeeNearestNine,
+} from '@/lib/promotions/pricing'
 import ProductImagesUploader from './ProductImagesUploader'
 
 interface ProductFormProps {
@@ -40,6 +45,9 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
     initialValues?.wholesale_price ? String(initialValues.wholesale_price) : ''
   )
   const [minWholesaleQty, setMinWholesaleQty] = useState(initialValues?.min_wholesale_qty || '10 Pieces')
+  // Auto Razorpay fee markup (defaults ON for new products, OFF when editing existing saved prices to avoid double-compounding)
+  const [applyRazorpayFeeMarkup, setApplyRazorpayFeeMarkup] = useState<boolean>(!productId)
+  const [razorpayFeePercent, setRazorpayFeePercent] = useState<number>(RAZORPAY_TOP_FEE_PERCENT_WITH_GST)
   const [isOnSale, setIsOnSale] = useState(Boolean(initialValues?.is_on_sale))
   const [isNdd, setIsNdd] = useState(Boolean(initialValues?.is_ndd))
   const [isOutOfStock, setIsOutOfStock] = useState(Boolean(initialValues?.is_out_of_stock))
@@ -120,6 +128,14 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
 
     try {
       const selectedFinalType = isCustomType && customType.trim() ? customType.trim() : productType
+      const parsedBasePrice = price ? parseFloat(price) : NaN
+      const finalRetailPrice =
+        !Number.isNaN(parsedBasePrice) && parsedBasePrice > 0
+          ? applyRazorpayFeeMarkup
+            ? calculatePriceWithRazorpayFeeNearestNine(parsedBasePrice, razorpayFeePercent)
+                .finalNearestNineAmount
+            : parsedBasePrice
+          : undefined
 
       const body: Partial<Product> = {
         image_url: images[0],
@@ -130,7 +146,7 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
         description: description.trim(),
         category,
         product_type: selectedFinalType,
-        price: price ? parseFloat(price) : undefined,
+        price: finalRetailPrice,
         compare_at_price: compareAtPrice ? parseFloat(compareAtPrice) : undefined,
         wholesale_price: wholesalePrice ? parseFloat(wholesalePrice) : undefined,
         min_wholesale_qty: minWholesaleQty.trim(),
@@ -395,12 +411,22 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
           <div style={{ padding: '14px', background: '#FFFDF9', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.3)', marginBottom: '18px' }}>
           {(() => {
             const mrpNum = parseFloat(compareAtPrice)
-            const priceNum = parseFloat(price)
+            const rawPriceNum = parseFloat(price)
+            const rzpCalc =
+              !Number.isNaN(rawPriceNum) && rawPriceNum > 0
+                ? calculatePriceWithRazorpayFeeNearestNine(rawPriceNum, razorpayFeePercent)
+                : null
+            const effectiveSellingNum =
+              applyRazorpayFeeMarkup && rzpCalc ? rzpCalc.finalNearestNineAmount : rawPriceNum
             const autoSalePercent =
-              !Number.isNaN(mrpNum) && !Number.isNaN(priceNum) && mrpNum > priceNum && priceNum > 0
-                ? Math.round(((mrpNum - priceNum) / mrpNum) * 100)
+              !Number.isNaN(mrpNum) &&
+              !Number.isNaN(effectiveSellingNum) &&
+              mrpNum > effectiveSellingNum &&
+              effectiveSellingNum > 0
+                ? Math.round(((mrpNum - effectiveSellingNum) / mrpNum) * 100)
                 : 0
-            const savingsAmount = autoSalePercent > 0 ? Math.round(mrpNum - priceNum) : 0
+            const savingsAmount =
+              autoSalePercent > 0 ? Math.round(mrpNum - effectiveSellingNum) : 0
 
             const updatePrices = (nextPrice: string, nextMrp: string) => {
               setPrice(nextPrice)
@@ -475,7 +501,11 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                         style={inputStyle}
                       />
                     </div>
-                    <span style={{ fontSize: '8.5px', color: '#6B7280' }}>Active selling price shown on product cards</span>
+                    <span style={{ fontSize: '8.5px', color: '#6B7280' }}>
+                      {applyRazorpayFeeMarkup
+                        ? 'Enter net target price (auto-adjusted on save below)'
+                        : 'Active selling price shown on product cards'}
+                    </span>
                   </div>
 
                   <div>
@@ -535,6 +565,90 @@ export default function ProductForm({ initialValues, productId }: ProductFormPro
                       />
                     </div>
                   </div>
+                </div>
+
+                {/* Razorpay Commission + Nearest-9 Psychological Rounding */}
+                <div
+                  style={{
+                    marginTop: '12px',
+                    padding: '11px 13px',
+                    borderRadius: '10px',
+                    background: applyRazorpayFeeMarkup ? '#ECFDF5' : '#F8FAFC',
+                    border: `1px solid ${applyRazorpayFeeMarkup ? '#A7F3D0' : '#E2E8F0'}`,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '11px', fontWeight: 700, color: '#111827' }}>
+                      <input
+                        type="checkbox"
+                        checked={applyRazorpayFeeMarkup}
+                        onChange={(e) => setApplyRazorpayFeeMarkup(e.target.checked)}
+                      />
+                      <span>
+                        Auto-add Razorpay Fee (+{razorpayFeePercent}%) &amp; round to nearest 9
+                      </span>
+                    </label>
+
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => setRazorpayFeePercent(RAZORPAY_TOP_FEE_PERCENT_WITH_GST)}
+                        style={{
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          border:
+                            razorpayFeePercent === RAZORPAY_TOP_FEE_PERCENT_WITH_GST
+                              ? '1px solid #047857'
+                              : '1px solid #CBD5E1',
+                          background:
+                            razorpayFeePercent === RAZORPAY_TOP_FEE_PERCENT_WITH_GST
+                              ? '#D1FAE5'
+                              : '#FFFFFF',
+                          color: '#111827',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Top Tier 3.54% (3% + GST)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRazorpayFeePercent(RAZORPAY_STANDARD_FEE_PERCENT_WITH_GST)}
+                        style={{
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          border:
+                            razorpayFeePercent === RAZORPAY_STANDARD_FEE_PERCENT_WITH_GST
+                              ? '1px solid #047857'
+                              : '1px solid #CBD5E1',
+                          background:
+                            razorpayFeePercent === RAZORPAY_STANDARD_FEE_PERCENT_WITH_GST
+                              ? '#D1FAE5'
+                              : '#FFFFFF',
+                          color: '#111827',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Standard 2.36% (2% + GST)
+                      </button>
+                    </div>
+                  </div>
+
+                  {applyRazorpayFeeMarkup && rzpCalc && (
+                    <div style={{ marginTop: '7px', fontSize: '11px', color: '#065F46', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span>
+                        Base <strong>₹{rzpCalc.baseAmount.toLocaleString('en-IN')}</strong> + {rzpCalc.feePercent}% ={' '}
+                        <strong>₹{rzpCalc.rawIncreasedAmount.toLocaleString('en-IN')}</strong>
+                      </span>
+                      <span>→</span>
+                      <span style={{ background: '#047857', color: '#FFFFFF', padding: '2px 8px', borderRadius: '999px', fontWeight: 800 }}>
+                        Saved Selling Price: ₹{rzpCalc.finalNearestNineAmount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </>
             )

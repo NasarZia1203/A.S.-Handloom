@@ -182,6 +182,21 @@ export default function OrderDetailAdminClient({ initialOrder }: { initialOrder:
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#111827' }}>
             ₹{order.amount_in_inr.toLocaleString('en-IN')}
           </div>
+          {(order.coupon_code || (order.sitewide_discount_in_inr && order.sitewide_discount_in_inr > 0)) && (
+            <div style={{ fontSize: '10px', color: '#047857', fontWeight: 700, marginTop: '3px' }}>
+              {order.coupon_code && (
+                <span>
+                  Coupon <code>{order.coupon_code}</code> (-₹
+                  {(order.coupon_discount_in_inr || 0).toLocaleString('en-IN')})
+                </span>
+              )}
+              {order.sitewide_discount_in_inr && order.sitewide_discount_in_inr > 0 ? (
+                <span style={{ marginLeft: order.coupon_code ? '8px' : 0 }}>
+                  Sitewide Saved: ₹{order.sitewide_discount_in_inr.toLocaleString('en-IN')}
+                </span>
+              ) : null}
+            </div>
+          )}
         </div>
       </div>
 

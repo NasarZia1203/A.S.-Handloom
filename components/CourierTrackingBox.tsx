@@ -121,7 +121,7 @@ export default function CourierTrackingBox({
           <div style={{ fontWeight: 700, color: isShipped ? '#047857' : '#B45309', marginTop: '3px' }}>
             {isShipped
               ? `Shipped${shippedAt ? ` (${formatDateIst(shippedAt)})` : ''}`
-              : 'Preparing • Ships within 2–3 working days'}
+              : 'Preparing • FREE Standard Delivery (4 to 6 working days)'}
           </div>
         </div>
       </div>

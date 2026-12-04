@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import Image from 'next/image'
 import type { SiteSettings } from '@/lib/types'
 import { DEFAULT_SITE_SETTINGS } from '@/lib/data/site-settings'
 
@@ -296,26 +297,20 @@ export default function Contact({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-                <div
+                <Image
+                  src="/assets/images/as-handloom-logo.png"
+                  alt="A S Handloom — Ancestral Pit-Loom Textile House"
+                  width={80}
+                  height={80}
                   style={{
-                    position: 'relative',
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '50%',
-                    padding: '2px',
-                    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.6) 0%, rgba(197, 160, 89, 0.6) 100%)',
-                    boxShadow: '0 4px 12px rgba(212, 175, 55, 0.25)',
+                    width: 'auto',
+                    height: '76px',
+                    maxWidth: '100%',
+                    objectFit: 'contain',
                     flexShrink: 0,
+                    display: 'block',
                   }}
-                >
-                  <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#FFFFFF' }}>
-                    <img
-                      src="/assets/images/as-handloom-logo.png"
-                      alt="A S Handloom — Ancestral Pit-Loom Textile House"
-                      style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }}
-                    />
-                  </div>
-                </div>
+                />
                 <div>
                   <span className="golden-eyebrow" style={{ color: '#B38728' }}>
                     Artisanal Facility

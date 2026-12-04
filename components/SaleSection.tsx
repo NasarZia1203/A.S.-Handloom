@@ -5,6 +5,7 @@ import useSWR from 'swr'
 import Link from 'next/link'
 import Image from 'next/image'
 import ProductCard from '@/components/ProductCard'
+import { useCountdownLabel, usePromotions } from '@/components/PromotionsContext'
 import type { Product } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
@@ -23,6 +24,8 @@ export default function SaleSection({
   showWholesalePrices = true,
 }: SaleSectionProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | 'saree' | 'fabric' | 'heritage'>('all')
+  const { sitewidePromotion } = usePromotions()
+  const countdown = useCountdownLabel(sitewidePromotion?.ends_at)
 
   const { data, isLoading } = useSWR<{ products: Product[] }>('/api/products?limit=100', fetcher)
 
@@ -85,6 +88,50 @@ export default function SaleSection({
           <p style={{ fontSize: '14.5px', lineHeight: 1.6, color: '#6E6259', margin: 0 }}>
             Special discounts and offers on sarees, linen fabrics, and traditional weaves.
           </p>
+
+          {sitewidePromotion && (
+            <div
+              style={{
+                marginTop: '14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                padding: '8px 16px',
+                borderRadius: '999px',
+                background: '#FEF2F2',
+                border: '1px solid #FCA5A5',
+                color: '#991B1B',
+                fontSize: '12px',
+                fontWeight: 700,
+              }}
+            >
+              <span>
+                <i className="fas fa-tags" style={{ marginRight: '6px' }}></i>
+                {sitewidePromotion.title}: {sitewidePromotion.discount_percent}% OFF Sitewide
+              </span>
+              {countdown && (
+                <span
+                  style={{
+                    background: '#991B1B',
+                    color: '#FFFFFF',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    fontSize: '10.5px',
+                  }}
+                >
+                  Ends in {countdown}
+                </span>
+              )}
+              <Link
+                href="/products"
+                style={{ color: '#991B1B', textDecoration: 'underline', fontWeight: 800 }}
+              >
+                Shop All Deals
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Filter Pills (Only if there are sale products) */}

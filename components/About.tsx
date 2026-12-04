@@ -82,7 +82,7 @@ export default function About({
             >
               <div style={{ position: 'relative', width: '100%', height: '280px', borderRadius: '18px', overflow: 'hidden', background: '#F5EFEB' }}>
                 <Image
-                  src="/assets/ASHandloomWorkshop.webp"
+                  src="/assets/ASHandloomWorkshop.jpg"
                   alt="A S Handloom Weaving Workshop Bhagalpur"
                   fill
                   sizes="(max-width: 768px) 100vw, 550px"
@@ -116,7 +116,7 @@ export default function About({
             >
               <div style={{ position: 'relative', width: '100%', height: '280px', borderRadius: '18px', overflow: 'hidden', background: '#F5EFEB' }}>
                 <Image
-                  src="/assets/ASHandloomOffice.webp"
+                  src="/assets/ASHandloomOffice.jpg"
                   alt="A S Handloom Fabric Office and Dispatch Facility"
                   fill
                   sizes="(max-width: 768px) 100vw, 550px"

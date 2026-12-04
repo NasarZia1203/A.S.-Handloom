@@ -5,6 +5,9 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import ProductCard from '@/components/ProductCard'
+import PromoBanner from '@/components/PromoBanner'
+import { usePromotions } from '@/components/PromotionsContext'
+import { getEffectiveProductPricing } from '@/lib/promotions/pricing'
 import type { Product, SiteSettings, ProductCategory } from '@/lib/types'
 import { DEFAULT_SITE_SETTINGS } from '@/lib/data/site-settings'
 import { DEFAULT_CATEGORIES } from '@/lib/data/categories'
@@ -60,6 +63,7 @@ function CatalogContent() {
   const [categories, setCategories] = useState<ProductCategory[]>(DEFAULT_CATEGORIES)
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS)
   const [loading, setLoading] = useState(true)
+  const { sitewidePromotion } = usePromotions()
 
   // Filters from URL
   const initialCategory = searchParams.get('category') || (searchParams.get('sale') === 'true' ? 'sale' : searchParams.get('ndd') === 'true' ? 'ndd' : 'all')
@@ -225,12 +229,22 @@ function CatalogContent() {
         return true
       })
       .sort((a, b) => {
-        if (sortBy === 'price-asc') return (a.price || 0) - (b.price || 0)
-        if (sortBy === 'price-desc') return (b.price || 0) - (a.price || 0)
+        if (sortBy === 'price-asc') {
+          return (
+            getEffectiveProductPricing(a, sitewidePromotion).effectivePrice -
+            getEffectiveProductPricing(b, sitewidePromotion).effectivePrice
+          )
+        }
+        if (sortBy === 'price-desc') {
+          return (
+            getEffectiveProductPricing(b, sitewidePromotion).effectivePrice -
+            getEffectiveProductPricing(a, sitewidePromotion).effectivePrice
+          )
+        }
         if (sortBy === 'code') return (a.code || '').localeCompare(b.code || '')
         return (a.sort_order || 0) - (b.sort_order || 0)
       })
-  }, [products, selectedCategory, selectedType, isSaleOnly, isNddOnly, searchQuery, sortBy])
+  }, [products, selectedCategory, selectedType, isSaleOnly, isNddOnly, searchQuery, sortBy, sitewidePromotion])
 
   // Header meta info
   const currentMeta = isSaleOnly
@@ -262,7 +276,8 @@ function CatalogContent() {
 
   return (
     <div style={{ maxWidth: '1480px', margin: '0 auto', padding: '0 20px 80px' }}>
-      
+      <PromoBanner slot="catalog-top" compact />
+
       {/* Editorial Breadcrumbs */}
       <div
         style={{

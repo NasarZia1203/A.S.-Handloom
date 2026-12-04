@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import Razorpay from 'razorpay'
 import { upsertOrderRecord } from '@/lib/data/orders-store'
+import { calculateOrderPricingAsync, type ClientCartItemInput } from '@/lib/promotions/server-pricing'
 import type { OrderItemRecord } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -23,14 +24,38 @@ export async function POST(request: Request) {
     }
 
     const rawAmount = Number(body.amount)
-    if (!Number.isFinite(rawAmount) || Math.round(rawAmount) < 100) {
+    const itemsList = Array.isArray(body.items) ? (body.items as OrderItemRecord[]) : []
+    const requestedCoupon =
+      typeof body.coupon_code === 'string' ? body.coupon_code.trim().toUpperCase() : ''
+
+    let resolvedItems = itemsList
+    let amount = Math.round(rawAmount)
+    let appliedCouponCode: string | undefined
+    let couponDiscountInInr = 0
+    let sitewideDiscountInInr = 0
+
+    if (itemsList.length > 0) {
+      const calculated = await calculateOrderPricingAsync(
+        itemsList as ClientCartItemInput[],
+        requestedCoupon
+      )
+      if (calculated.couponError) {
+        return NextResponse.json({ error: calculated.couponError }, { status: 400 })
+      }
+      resolvedItems = calculated.items
+      sitewideDiscountInInr = calculated.sitewideDiscountInInr
+      couponDiscountInInr = calculated.couponDiscountInInr
+      appliedCouponCode = calculated.coupon?.code
+      amount = Math.round(calculated.finalAmountInInr * 100)
+    }
+
+    if (!Number.isFinite(amount) || amount < 100) {
       return NextResponse.json(
         { error: 'Amount must be a valid number of at least 100 paise (₹1.00).' },
         { status: 400 }
       )
     }
 
-    const amount = Math.round(rawAmount)
     const currency =
       typeof body.currency === 'string' && body.currency.trim()
         ? body.currency.trim().toUpperCase()
@@ -43,10 +68,19 @@ export async function POST(request: Request) {
     let sanitizedNotes: Record<string, string> | undefined
     if (body.notes && typeof body.notes === 'object' && !Array.isArray(body.notes)) {
       const entries = Object.entries(body.notes as Record<string, unknown>)
-        .slice(0, 15)
+        .slice(0, 12)
         .map(([k, v]) => [k.slice(0, 250), String(v ?? '').slice(0, 250)] as const)
       if (entries.length > 0) {
         sanitizedNotes = Object.fromEntries(entries)
+      }
+    }
+
+    if (appliedCouponCode || sitewideDiscountInInr > 0) {
+      sanitizedNotes = {
+        ...(sanitizedNotes || {}),
+        ...(appliedCouponCode ? { coupon_code: appliedCouponCode } : {}),
+        ...(couponDiscountInInr > 0 ? { coupon_discount_in_inr: String(couponDiscountInInr) } : {}),
+        ...(sitewideDiscountInInr > 0 ? { sitewide_discount_in_inr: String(sitewideDiscountInInr) } : {}),
       }
     }
 
@@ -64,7 +98,6 @@ export async function POST(request: Request) {
     })
 
     const n = sanitizedNotes || {}
-    const itemsList = Array.isArray(body.items) ? (body.items as OrderItemRecord[]) : []
     await upsertOrderRecord({
       id: order.id,
       order_id: order.id,
@@ -75,10 +108,10 @@ export async function POST(request: Request) {
       currency: order.currency || currency,
       items_summary:
         n.items_summary ||
-        (itemsList.length > 0
-          ? itemsList.map((i) => `${i.code} x${i.quantity} (₹${i.price * i.quantity})`).join(', ')
+        (resolvedItems.length > 0
+          ? resolvedItems.map((i) => `${i.code} x${i.quantity} (₹${i.price * i.quantity})`).join(', ')
           : n.product_code || receipt),
-      items: itemsList,
+      items: resolvedItems,
       customer_name: n.customer_name || '',
       customer_phone: n.customer_phone || '',
       customer_email: n.customer_email || '',
@@ -88,6 +121,9 @@ export async function POST(request: Request) {
       shipping_state: n.shipping_state || '',
       shipping_pincode: n.shipping_pincode || '',
       order_notes: n.order_notes || undefined,
+      coupon_code: appliedCouponCode,
+      coupon_discount_in_inr: couponDiscountInInr,
+      sitewide_discount_in_inr: sitewideDiscountInInr,
     })
 
     return NextResponse.json(

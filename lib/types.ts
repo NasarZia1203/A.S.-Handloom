@@ -132,6 +132,61 @@ export interface StoreOutlet {
   is_active: boolean;
 }
 
+export type PromotionBannerTheme = 'crimson' | 'gold' | 'emerald' | 'charcoal' | 'sand';
+
+export interface SitewidePromotion {
+  is_active: boolean;
+  title: string;
+  discount_percent: number;
+  applies_to: 'all' | 'categories';
+  included_categories?: string[];
+  exclude_on_sale_items?: boolean;
+  badge_label?: string;
+  announcement_text?: string;
+  starts_at?: string;
+  ends_at?: string;
+}
+
+export interface PromotionBanner {
+  id: string;
+  title: string;
+  subtitle?: string;
+  badge_text?: string;
+  cta_label?: string;
+  cta_href?: string;
+  coupon_code?: string;
+  image_url?: string;
+  theme: PromotionBannerTheme;
+  placement_section: string;
+  is_active: boolean;
+  sort_order: number;
+  starts_at?: string;
+  ends_at?: string;
+}
+
+export type CouponDiscountType = 'PERCENTAGE' | 'FIXED_INR';
+
+export interface CouponRecord {
+  id: string;
+  code: string;
+  title: string;
+  description?: string;
+  discount_type: CouponDiscountType;
+  discount_value: number;
+  max_discount_in_inr?: number;
+  min_order_in_inr?: number;
+  applies_to: 'all' | 'category';
+  category_slug?: string;
+  usage_limit?: number;
+  used_count: number;
+  starts_at?: string;
+  expires_at?: string;
+  is_active: boolean;
+  show_on_storefront?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 // Global Website Settings
 export interface SiteSettings {
   show_prices: boolean; // Website-wide price toggle!
@@ -149,6 +204,9 @@ export interface SiteSettings {
   homepage_sections: HomepageSectionConfig[];
   outlets?: StoreOutlet[];
   policies?: Record<string, { title: string; content: string; last_updated?: string }>;
+  sitewide_promotion?: SitewidePromotion;
+  promotion_banners?: PromotionBanner[];
+  free_shipping_threshold_in_inr?: number;
 }
 
 export interface OrderItemRecord {
@@ -184,6 +242,9 @@ export interface OrderRecord {
   shipping_state: string;
   shipping_pincode: string;
   order_notes?: string;
+  coupon_code?: string;
+  coupon_discount_in_inr?: number;
+  sitewide_discount_in_inr?: number;
   delivery_partner?: string;
   awb_number?: string;
   shipped_at?: string;

@@ -5,6 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Product } from '@/lib/types'
 import { useCart } from '@/components/CartContext'
+import { usePromotions } from '@/components/PromotionsContext'
+import { getEffectiveProductPricing } from '@/lib/promotions/pricing'
 
 interface ProductCardProps {
   product: Product
@@ -23,6 +25,7 @@ export default function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false)
   const { addItem } = useCart()
+  const { sitewidePromotion } = usePromotions()
 
   // Only load 2 images on the card: Primary + Secondary (if available)
   const primaryImg = product.image_url
@@ -31,13 +34,12 @@ export default function ProductCard({
       (u): u is string => Boolean(u && u.trim() && u.trim() !== primaryImg?.trim())
     ) || ''
 
-  // Price calculations
-  const originalPrice = product.compare_at_price
-  const currentPrice = product.price || 0
-  const hasDiscount = Boolean(originalPrice && originalPrice > currentPrice && currentPrice > 0)
-  const discountPercent = hasDiscount && originalPrice
-    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
-    : 0
+  // Price calculations (including active sitewide promotion)
+  const effective = getEffectiveProductPricing(product, sitewidePromotion)
+  const originalPrice = effective.originalPrice
+  const currentPrice = effective.effectivePrice
+  const hasDiscount = effective.hasDiscount
+  const discountPercent = effective.discountPercent
 
   const rating = product.rating || 4.9
   const reviewCount = product.reviews_count || 18
@@ -366,6 +368,10 @@ export default function ProductCard({
                   <span className="product-card-retail-unit" style={{ fontSize: '10.5px', color: '#8A7B6D', textTransform: 'uppercase', fontWeight: 600 }}>
                     Retail {unit}
                   </span>
+                </div>
+
+                <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#047857', marginTop: '3px' }}>
+                  FREE Delivery • 4–6 working days
                 </div>
 
                 {/* Wholesale Rate (ONLY shown if showWholesalePrices is true) */}

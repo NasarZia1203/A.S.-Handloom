@@ -6,6 +6,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import ProductCard from '@/components/ProductCard'
 import { useCart } from '@/components/CartContext'
+import { usePromotions } from '@/components/PromotionsContext'
+import { getEffectiveProductPricing } from '@/lib/promotions/pricing'
 import type { Product, SiteSettings } from '@/lib/types'
 
 interface ProductDetailClientProps {
@@ -23,6 +25,7 @@ export default function ProductDetailClient({
 }: ProductDetailClientProps) {
   const router = useRouter()
   const { addItem } = useCart()
+  const { sitewidePromotion } = usePromotions()
   // Collect real gallery images (1 to 5 images, deduped cleanly)
   const galleryImages = Array.from(
     new Set(
@@ -104,12 +107,11 @@ export default function ProductDetailClient({
   const showPrices = settings.show_prices !== false
   const showWholesalePrices = settings.show_wholesale_prices !== false
 
-  const originalPrice = product.compare_at_price
-  const currentPrice = product.price || 0
-  const hasDiscount = Boolean(originalPrice && originalPrice > currentPrice && currentPrice > 0)
-  const discountPercent = hasDiscount && originalPrice
-    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
-    : 0
+  const effective = getEffectiveProductPricing(product, sitewidePromotion)
+  const originalPrice = effective.originalPrice
+  const currentPrice = effective.effectivePrice
+  const hasDiscount = effective.hasDiscount
+  const discountPercent = effective.discountPercent
   const savings = hasDiscount && originalPrice ? originalPrice - currentPrice : 0
 
   const unit = product.category === 'fabric' ? '/ Meter' : '/ Piece'
@@ -455,8 +457,8 @@ Please share roll/bundle availability and commercial invoice terms.`
                   )}
                 </div>
 
-                <div style={{ fontSize: '12px', color: '#786F66', marginTop: '6px' }}>
-                  Tax included. Next Day Dispatch (NDD) available across India.
+                <div style={{ fontSize: '12px', color: '#047857', fontWeight: 600, marginTop: '6px' }}>
+                  Tax included • FREE Standard Delivery in 4 to 6 working days across India.
                 </div>
 
                 {/* Out of Stock Notice */}
@@ -711,7 +713,7 @@ Please share roll/bundle availability and commercial invoice terms.`
                 >
                   <div style={{ fontWeight: 700 }}>
                     <i className="fas fa-shipping-fast" style={{ marginRight: '6px' }}></i>
-                    Order will be shipped within 2–3 working days
+                    FREE Standard Delivery in 4 to 6 working days across India
                   </div>
                   <div style={{ fontSize: '11px', color: '#4B5563', marginTop: '3px' }}>
                     For returns where the company is not at fault, return shipping charges are borne by the customer.{' '}

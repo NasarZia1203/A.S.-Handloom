@@ -183,7 +183,7 @@ export async function sendOrderNotifications(
             <div style="padding:20px 22px;line-height:1.6;">
               <p>We have received your order <strong>${escapeHtml(payload.orderId)}</strong> for <strong>₹${payload.amountInInr.toLocaleString('en-IN')}</strong>.</p>
               <p style="padding:10px 14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:6px;color:#065F46;font-weight:600;">
-                Your order will be shipped within 2–3 working days. Tracking details will be shared on your WhatsApp/phone.
+                FREE Standard Delivery in 4 to 6 working days across India. Tracking details will be shared on your WhatsApp/phone.
               </p>
               <p><strong>Delivery Address:</strong> ${escapeHtml(fullAddress || 'N/A')}</p>
               <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;">
@@ -199,7 +199,7 @@ export async function sendOrderNotifications(
           from: `"${smtpFromName}" <${smtpFromEmail}>`,
           to: payload.customer.email,
           subject: `Order Confirmed (${payload.orderId}) — A S Handloom`,
-          text: `Thank you for ordering from A S Handloom!\n\n${textSummary}\n\nYour order will be shipped within 2-3 working days.`,
+          text: `Thank you for ordering from A S Handloom!\n\n${textSummary}\n\nFREE Standard Delivery in 4 to 6 working days across India.`,
           html: customerHtml,
         })
         result.customerEmailSent = true

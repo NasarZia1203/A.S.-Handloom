@@ -31,6 +31,8 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
   const navItems = [
     { href: '/admin/dashboard', icon: 'fas fa-th-large', label: 'Overview Dashboard' },
     { href: '/admin/dashboard/orders', icon: 'fas fa-receipt', label: 'Customer Orders' },
+    { href: '/admin/dashboard?tab=promotions', icon: 'fas fa-bullhorn', label: 'Promotions & Banners' },
+    { href: '/admin/dashboard?tab=coupons', icon: 'fas fa-ticket-alt', label: 'Coupon Maker' },
     { href: '/admin/dashboard/products/new', icon: 'fas fa-plus-circle', label: 'Add New Product' },
     { href: '/products', icon: 'fas fa-store', label: 'Live Master Catalog' },
     { href: '/products?category=saree', icon: 'fas fa-female', label: 'Saree Collection' },

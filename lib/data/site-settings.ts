@@ -88,22 +88,18 @@ export const DEFAULT_POLICIES: Record<string, { title: string; content: string; 
   'shipping-delivery': {
     title: 'Shipping & Delivery Policy',
     last_updated: 'November 2026',
-    content: `At Linen Galaxy by A S Handloom, we take utmost care to ensure that your handloom sarees and fabric yardage reach you safely and promptly across India and abroad.
+    content: `At Linen Galaxy by A S Handloom, we provide FREE Standard Delivery on all retail website orders across India as we bear the forward shipping cost for you.
 
-Dispatch Timeframe:
+Delivery & Dispatch Timeframe:
+• Standard Delivery (All India): Delivered in 4 to 6 working days direct from our Bhagalpur handloom house — 100% FREE.
 • Next Day Dispatch (NDD) items: Packed and handed over to express courier partners within 24 hours of order confirmation.
-• Standard catalog orders: All confirmed orders will be shipped within 2–3 working days direct from our Bhagalpur loft.
+• Standard catalog orders: Dispatched from our Bhagalpur loft with full tracking so they reach you within 4 to 6 working days.
 • Custom woven bulk rolls: Production timelines communicated directly upon loom scheduling.
 
-Delivery Estimates:
-• Metro Cities: 2 to 4 business days.
-• Rest of India: 4 to 6 business days.
-• Remote & Northeast Pincodes: 5 to 7 business days.
-
 Tracking & Packaging:
-Once your parcel is dispatched, you will receive real-time tracking details via WhatsApp. All sarees and fabrics are packed in weather-sealed artisan boxes to preserve handloom texture during transit.
+Once your parcel is dispatched, you will receive real-time tracking details via WhatsApp and email. All sarees and fabrics are packed in weather-sealed artisan boxes to preserve handloom texture during transit.
 
-All orders are shipped via Blue Dart, DTDC, Delhivery, or Speed Post. For commercial wholesale orders, dedicated freight cargo services are arranged with GST e-way bills.`,
+All orders are shipped via Blue Dart, DTDC, Delhivery, Xpressbees, Shadowfax, or India Post. For commercial wholesale orders, dedicated freight cargo services are arranged with GST e-way bills.`,
   },
   'refund-cancellation': {
     title: 'Refund & Cancellation Policy',
@@ -219,4 +215,18 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homepage_sections: DEFAULT_HOMEPAGE_SECTIONS,
   outlets: DEFAULT_OUTLETS,
   policies: DEFAULT_POLICIES,
+  sitewide_promotion: {
+    is_active: false,
+    title: 'Festive Pit-Loom Sale',
+    discount_percent: 15,
+    applies_to: 'all',
+    included_categories: [],
+    exclude_on_sale_items: false,
+    badge_label: 'FESTIVE 15% OFF',
+    announcement_text: 'FESTIVE HANDLOOM SALE — FLAT 15% OFF SITEWIDE',
+    starts_at: '',
+    ends_at: '',
+  },
+  promotion_banners: [],
+  free_shipping_threshold_in_inr: 0,
 }

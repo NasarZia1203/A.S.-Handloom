@@ -31,6 +31,15 @@ function mapRowToOrder(row: Record<string, any>): OrderRecord {
     shipping_state: String(row.shipping_state || ''),
     shipping_pincode: String(row.shipping_pincode || ''),
     order_notes: row.order_notes ? String(row.order_notes) : undefined,
+    coupon_code: row.coupon_code ? String(row.coupon_code) : undefined,
+    coupon_discount_in_inr:
+      row.coupon_discount_in_inr !== undefined && row.coupon_discount_in_inr !== null
+        ? Number(row.coupon_discount_in_inr)
+        : undefined,
+    sitewide_discount_in_inr:
+      row.sitewide_discount_in_inr !== undefined && row.sitewide_discount_in_inr !== null
+        ? Number(row.sitewide_discount_in_inr)
+        : undefined,
     delivery_partner: row.delivery_partner ? String(row.delivery_partner) : undefined,
     awb_number: row.awb_number ? String(row.awb_number) : undefined,
     shipped_at: row.shipped_at ? String(row.shipped_at) : undefined,
@@ -70,6 +79,9 @@ export async function upsertOrderRecord(
     shipping_state: input.shipping_state ?? existingLocal?.shipping_state ?? '',
     shipping_pincode: input.shipping_pincode ?? existingLocal?.shipping_pincode ?? '',
     order_notes: input.order_notes ?? existingLocal?.order_notes,
+    coupon_code: input.coupon_code ?? existingLocal?.coupon_code,
+    coupon_discount_in_inr: input.coupon_discount_in_inr ?? existingLocal?.coupon_discount_in_inr,
+    sitewide_discount_in_inr: input.sitewide_discount_in_inr ?? existingLocal?.sitewide_discount_in_inr,
     delivery_partner: input.delivery_partner ?? existingLocal?.delivery_partner,
     awb_number: input.awb_number ?? existingLocal?.awb_number,
     shipped_at: input.shipped_at ?? existingLocal?.shipped_at,
@@ -81,7 +93,11 @@ export async function upsertOrderRecord(
 
   try {
     const supabase = await createServerClient()
-    await supabase.from('orders').upsert(merged, { onConflict: 'order_id' })
+    const { error } = await supabase.from('orders').upsert(merged, { onConflict: 'order_id' })
+    if (error && /coupon_code|coupon_discount_in_inr|sitewide_discount_in_inr/i.test(error.message || '')) {
+      const { coupon_code: _cc, coupon_discount_in_inr: _cd, sitewide_discount_in_inr: _sd, ...legacyRow } = merged
+      await supabase.from('orders').upsert(legacyRow, { onConflict: 'order_id' })
+    }
   } catch {
     // Supabase orders table optional until migration runs
   }

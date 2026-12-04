@@ -2,19 +2,24 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useCart } from '@/components/CartContext'
+import { usePromotions } from '@/components/PromotionsContext'
 
 export default function CartDrawer() {
+  const router = useRouter()
   const {
     items,
     totalCount,
     subtotal,
     totalSavings,
+    setAppliedCouponCode,
     isCartOpen,
     setCartOpen,
     updateQuantity,
     removeItem,
   } = useCart()
+  const { sitewidePromotion, featuredCoupons } = usePromotions()
 
   if (!isCartOpen) return null
 
@@ -78,7 +83,7 @@ export default function CartDrawer() {
             </h3>
             <div style={{ fontSize: '11px', color: '#047857', fontWeight: 600, marginTop: '2px' }}>
               <i className="fas fa-shipping-fast" style={{ marginRight: '5px' }}></i>
-              Ships within 2–3 working days across India
+              FREE Standard Delivery in 4 to 6 working days
             </div>
           </div>
           <button
@@ -294,6 +299,80 @@ export default function CartDrawer() {
         {/* Footer Actions */}
         {items.length > 0 && (
           <div style={{ padding: '16px 20px', borderTop: '1px solid #ECE7E1', background: '#FAF8F5' }}>
+            <div
+              style={{
+                marginBottom: '12px',
+                padding: '9px 11px',
+                borderRadius: '6px',
+                background: '#ECFDF5',
+                border: '1px solid #A7F3D0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#065F46' }}>
+                <i className="fas fa-truck" style={{ marginRight: '6px' }}></i>
+                Standard Delivery (4 to 6 working days)
+              </span>
+              <span
+                style={{
+                  background: '#047857',
+                  color: '#FFFFFF',
+                  padding: '2px 7px',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  fontWeight: 800,
+                }}
+              >
+                FREE
+              </span>
+            </div>
+
+            {featuredCoupons.length > 0 && (
+              <div style={{ marginBottom: '10px' }}>
+                <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#6E6259', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '5px' }}>
+                  Available Coupon Offers (Tap to apply at checkout)
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {featuredCoupons.slice(0, 3).map((cpn) => (
+                    <button
+                      key={cpn.id}
+                      type="button"
+                      onClick={() => {
+                        setAppliedCouponCode(cpn.code)
+                        setCartOpen(false)
+                        router.push('/checkout')
+                      }}
+                      style={{
+                        border: '1px dashed #B38728',
+                        background: '#FFFBEB',
+                        color: '#78350F',
+                        borderRadius: '4px',
+                        padding: '4px 8px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {cpn.code} •{' '}
+                      {cpn.discount_type === 'PERCENTAGE'
+                        ? `${cpn.discount_value}% OFF`
+                        : `₹${cpn.discount_value} OFF`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sitewidePromotion && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '11.5px', color: '#991B1B', fontWeight: 700 }}>
+                <span>{sitewidePromotion.title}</span>
+                <span>{sitewidePromotion.discount_percent}% OFF Applied</span>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '14px' }}>
               <span style={{ color: '#6E6259', fontWeight: 600 }}>Subtotal</span>
               <span style={{ color: '#1C1917', fontWeight: 800, fontSize: '16px' }}>

@@ -1,6 +1,13 @@
 import fs from 'fs'
 import path from 'path'
-import type { Product, ProductCategory, SiteSettings, HomepageSectionConfig, OrderRecord } from '@/lib/types'
+import type {
+  Product,
+  ProductCategory,
+  SiteSettings,
+  HomepageSectionConfig,
+  OrderRecord,
+  CouponRecord,
+} from '@/lib/types'
 import { DEFAULT_CATEGORIES } from './categories'
 import { DEFAULT_SITE_SETTINGS } from './site-settings'
 import { ALL_FALLBACK_PRODUCTS } from './fallback-products'
@@ -10,6 +17,7 @@ interface StoreState {
   categories: ProductCategory[]
   products: Product[]
   orders?: OrderRecord[]
+  coupons?: CouponRecord[]
 }
 
 const STATE_FILE = path.join(process.cwd(), 'lib', 'data', 'store-state.json')
@@ -20,6 +28,7 @@ function getInitialState(): StoreState {
     categories: DEFAULT_CATEGORIES,
     products: [],
     orders: [],
+    coupons: [],
   }
 }
 
@@ -50,10 +59,22 @@ export function readStoreState(): StoreState {
             ...(DEFAULT_SITE_SETTINGS.policies || {}),
             ...(parsed.settings?.policies || {}),
           },
+          sitewide_promotion: {
+            ...DEFAULT_SITE_SETTINGS.sitewide_promotion!,
+            ...(parsed.settings?.sitewide_promotion || {}),
+          },
+          promotion_banners: Array.isArray(parsed.settings?.promotion_banners)
+            ? parsed.settings.promotion_banners
+            : DEFAULT_SITE_SETTINGS.promotion_banners || [],
+          free_shipping_threshold_in_inr:
+            typeof parsed.settings?.free_shipping_threshold_in_inr === 'number'
+              ? parsed.settings.free_shipping_threshold_in_inr
+              : DEFAULT_SITE_SETTINGS.free_shipping_threshold_in_inr,
         },
         categories: parsed.categories && parsed.categories.length > 0 ? parsed.categories : DEFAULT_CATEGORIES,
         products: Array.isArray(parsed.products) ? parsed.products : [],
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        coupons: Array.isArray(parsed.coupons) ? parsed.coupons : [],
       }
     }
   } catch (err) {
@@ -250,4 +271,58 @@ export function upsertStoredOrder(order: OrderRecord): OrderRecord {
   state.orders = [inserted, ...orders]
   writeStoreState(state)
   return inserted
+}
+
+// ──────────────────────────────────────────────
+// COUPON OPERATIONS (Local JSON Fallback)
+// ──────────────────────────────────────────────
+export function getStoredCoupons(): CouponRecord[] {
+  const state = readStoreState()
+  return Array.isArray(state.coupons) ? state.coupons : []
+}
+
+export function upsertStoredCoupon(coupon: CouponRecord): CouponRecord {
+  const state = readStoreState()
+  const coupons = Array.isArray(state.coupons) ? state.coupons : []
+  const upperCode = coupon.code.toUpperCase().trim()
+  const idx = coupons.findIndex(
+    (c) => c.id === coupon.id || c.code.toUpperCase().trim() === upperCode
+  )
+  const now = new Date().toISOString()
+
+  if (idx >= 0) {
+    coupons[idx] = {
+      ...coupons[idx],
+      ...coupon,
+      code: upperCode,
+      updated_at: now,
+    }
+    state.coupons = coupons
+    writeStoreState(state)
+    return coupons[idx]
+  }
+
+  const created: CouponRecord = {
+    ...coupon,
+    code: upperCode,
+    used_count: coupon.used_count || 0,
+    created_at: coupon.created_at || now,
+    updated_at: now,
+  }
+  state.coupons = [created, ...coupons]
+  writeStoreState(state)
+  return created
+}
+
+export function deleteStoredCoupon(idOrCode: string): boolean {
+  const state = readStoreState()
+  const coupons = Array.isArray(state.coupons) ? state.coupons : []
+  const target = idOrCode.toLowerCase().trim()
+  const next = coupons.filter(
+    (c) => c.id.toLowerCase() !== target && c.code.toLowerCase() !== target
+  )
+  if (next.length === coupons.length) return false
+  state.coupons = next
+  writeStoreState(state)
+  return true
 }

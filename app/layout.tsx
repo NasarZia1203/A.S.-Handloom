@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import './globals.css'
 import ScrollProgress from '@/components/ScrollProgress'
+import { PromotionsProvider } from '@/components/PromotionsContext'
 import { CartProvider } from '@/components/CartContext'
 import CartDrawer from '@/components/CartDrawer'
 
@@ -182,11 +183,13 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <CartProvider>
-          <ScrollProgress />
-          {children}
-          <CartDrawer />
-        </CartProvider>
+        <PromotionsProvider>
+          <CartProvider>
+            <ScrollProgress />
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </PromotionsProvider>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
