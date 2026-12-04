@@ -64,9 +64,9 @@ export default function ProductDetailClient({
     })
   }
 
-  const ZOOM_FACTOR = 1.5
-  const lensW = Math.min(180, Math.round(zoomState.stageW * 0.34))
-  const lensH = Math.min(135, Math.round(zoomState.stageH * 0.24))
+  const ZOOM_FACTOR = 2
+  const lensW = Math.min(234, Math.round(zoomState.stageW * 0.442))
+  const lensH = Math.min(176, Math.round(zoomState.stageH * 0.312))
   const lensLeft = Math.min(
     Math.max(0, zoomState.stageW - lensW),
     Math.max(0, zoomState.cursorX - lensW / 2)
@@ -198,7 +198,7 @@ Please share roll/bundle availability and commercial invoice terms.`
                 style={{ objectFit: 'cover' }}
               />
 
-              {/* Inline 1.5x Rectangular Magnifier Loupe */}
+              {/* Inline 2x Rectangular Magnifier Loupe */}
               {zoomActive && zoomState.stageW > 0 && zoomState.stageH > 0 && (
                 <div
                   className="product-zoom-lens"
@@ -226,22 +226,12 @@ Please share roll/bundle availability and commercial invoice terms.`
                       src={selectedImage}
                       alt=""
                       fill
-                      sizes="1020px"
+                      sizes="1360px"
                       style={{ objectFit: 'cover' }}
                     />
                   </div>
-                  <span className="product-zoom-lens-badge">
-                    <i className="fas fa-search-plus" />
-                    <span>1.5x</span>
-                  </span>
                 </div>
               )}
-
-              {/* Subtle Desktop Magnifier Hint */}
-              <div className="product-zoom-hint" aria-hidden="true">
-                <i className="fas fa-search-plus" />
-                <span>{zoomActive ? '1.5x Zoom' : 'Hover to zoom'}</span>
-              </div>
 
               {/* Badges Overlay */}
               <div
